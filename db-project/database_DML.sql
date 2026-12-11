@@ -1,0 +1,110 @@
+USE unique_collection;
+START TRANSACTION;
+
+SET @demo_hash = '$2y$10$j7WMAky5ggFcnXlExtTHp.LxkGSJkJ5S5c7Sazg3TH1MCzTFBepdW';
+SET @today = CURRENT_DATE;
+INSERT INTO customer (customer_id, full_name, email, password_hash) VALUES
+    (1, 'Mona Adel', 'mona@scentandgrain.example', @demo_hash),
+    (2, 'Karim Ali', 'karim@scentandgrain.example', @demo_hash),
+    (3, 'Salma Amin', 'salma@scentandgrain.example', @demo_hash),
+    (4, 'Omar Hassan', 'omar@scentandgrain.example', @demo_hash);
+INSERT INTO admin (admin_id, full_name, email, password_hash) VALUES
+    (1, 'Mahmoud Ragal', 'mhelragal2@gmail.com', @demo_hash);
+INSERT INTO category (category_id, category_name) VALUES
+    (1, 'Men''s Perfumes'), (2, 'Women''s Perfumes'), (3, 'Card Holders'), (4, 'Wallets');
+INSERT INTO supplier (supplier_id, supplier_name, contact_email) VALUES
+    (1, 'Delta Fragrances', 'orders@delta-fragrances.example'),
+    (2, 'Nile Leather Goods', 'orders@nile-leather.example');
+INSERT INTO promo_code (promo_code_id, code, discount_percent, starts_at, ends_at) VALUES
+    (1, 'TEN', 10, @today - INTERVAL 30 DAY, NULL),
+    (2, 'LAUNCH20', 20, @today - INTERVAL 30 DAY, @today - INTERVAL 1 DAY),
+    (3, 'WELCOME5', 5, @today - INTERVAL 1 DAY, NULL);
+
+INSERT INTO product
+    (product_id, category_id, supplier_id, sku, product_name, current_price, stock_quantity, reorder_level)
+VALUES
+    (1, 1, 1, 'UC-SWY-P', 'Stronger With You Parfum 100 mL', 7580.00, 2, 2),
+    (2, 2, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 2925, 0, 2),
+    (3, 3, 2, 'UC-CH-TH', 'Tommy Hilfiger Logo Leather Card Holder', 2945.56, 5, 2),
+    (4, 4, 2, 'UC-WT-LA', 'Lacoste Foldable Calfskin Wallet', 5250.00, 5, 2),
+    (5, 4, 2, 'UC-WT-CK', 'Calvin Klein Saffiano Leather Slim Bifold Wallet', 3729.24, 5, 2),
+    (6, 1, 1, 'UC-SWY-I', 'Stronger With You Intensely 100 mL', 7200.00, 5, 2),
+    (7, 1, 1, 'UC-SWY-A', 'Stronger With You Absolutely 100 mL', 6000.00, 5, 2),
+    (8, 1, 1, 'UC-SWY-PW', 'Stronger With You Powerfully 100 mL', 7200.00, 5, 2),
+    (9, 3, 2, 'UC-CH-CK', 'Calvin Klein Emblem Logo Cardholder', 3188.77, 5, 2),
+    (10, 3, 2, 'UC-CH-LV', 'Louis Vuitton Double Card Holder', 20808.06, 5, 2),
+    (11, 4, 2, 'UC-WT-LV', 'Louis Vuitton Slender Wallet', 26753.22, 5, 2),
+    (12, 4, 2, 'UC-WT-TH', 'Tommy Hilfiger Leather Card & Coin Wallet', 4296.73, 5, 2),
+    (13, 2, 1, 'SG-SWY-AMBER', 'Emporio Armani Stronger With You Amber 100 mL (Unisex)', 9400, 5, 2),
+    (14, 2, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 8700, 5, 2);
+
+INSERT INTO customer_order (order_id, customer_id, promo_code_id, shipping_recipient, shipping_phone, shipping_address_line, shipping_city, shipping_postal_code, ordered_at, discount_amount) VALUES
+    (101, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 6 DAY + INTERVAL 10 HOUR, 1347.11),
+    (102, 2, NULL, 'Karim Ali', '01000000102', '8 Tahrir Street', 'Giza', '12511', @today - INTERVAL 6 DAY + INTERVAL 14 HOUR, 0.00),
+    (103, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 3 DAY + INTERVAL 11 HOUR, 1408.67),
+    (104, 3, 2, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 2 DAY + INTERVAL 16 HOUR, 1170.00);
+INSERT INTO order_detail (order_id, product_id, quantity, unit_price_paid) VALUES
+    (101, 1, 1, 7580.00), (101, 3, 2, 2945.56),
+    (102, 2, 1, 2925), (102, 4, 1, 5250.00),
+    (103, 3, 3, 2945.56), (103, 4, 1, 5250.00),
+    (104, 2, 2, 2925);
+INSERT INTO payment (order_id, payment_reference, method, amount_paid, paid_at) VALUES
+    (101, 'SEED-101', 'card', 12124.01, @today - INTERVAL 6 DAY + INTERVAL 10 HOUR),
+    (102, 'SEED-102', 'cash', 8175.00, @today - INTERVAL 6 DAY + INTERVAL 14 HOUR),
+    (103, 'SEED-103', 'card', 12678.01, @today - INTERVAL 3 DAY + INTERVAL 11 HOUR),
+    (104, 'SEED-104', 'card', 4680.00, @today - INTERVAL 2 DAY + INTERVAL 16 HOUR);
+
+INSERT INTO supplier_order (supplier_order_id, supplier_id, admin_id, ordered_at) VALUES
+    (301, 2, 1, @today - INTERVAL 5 DAY),
+    (302, 1, 1, @today - INTERVAL 2 DAY),
+    (303, 2, 1, @today - INTERVAL 1 DAY);
+INSERT INTO supplier_order_item (supplier_order_id, product_id, quantity_ordered) VALUES
+    (301, 3, 5), (301, 4, 3),
+    (302, 1, 6), (302, 2, 10),
+    (303, 5, 8);
+UPDATE supplier_order SET received_at = @today - INTERVAL 4 DAY
+WHERE supplier_order_id = 301 AND received_at IS NULL;
+
+INSERT INTO active_cart (cart_id, customer_id) VALUES (201, 4), (202, 2), (203, 3);
+INSERT INTO cart_item (cart_id, product_id, quantity) VALUES
+    (201, 1, 1), (201, 3, 1), (203, 2, 1);
+COMMIT;
+
+SELECT DATE(p.paid_at) AS sales_date, COUNT(*) AS paid_orders,
+       SUM(p.amount_paid + o.discount_amount) AS gross_sales_egp,
+       SUM(o.discount_amount) AS discounts_egp, SUM(p.amount_paid) AS net_sales_egp
+FROM payment AS p
+JOIN customer_order AS o ON o.order_id = p.order_id
+GROUP BY DATE(p.paid_at)
+ORDER BY sales_date;
+
+SELECT c.customer_id, c.full_name, COUNT(*) AS paid_orders, SUM(p.amount_paid) AS paid_egp
+FROM customer AS c
+JOIN customer_order AS o ON o.customer_id = c.customer_id
+JOIN payment AS p ON p.order_id = o.order_id
+GROUP BY c.customer_id, c.full_name
+ORDER BY paid_egp DESC, c.customer_id;
+
+SELECT pr.sku, pr.product_name, SUM(d.quantity) AS units_sold
+FROM order_detail AS d
+JOIN payment AS p ON p.order_id = d.order_id
+JOIN product AS pr ON pr.product_id = d.product_id
+GROUP BY pr.product_id, pr.sku, pr.product_name
+ORDER BY units_sold DESC, pr.sku;
+
+SELECT so.supplier_order_id, s.supplier_name, so.ordered_at,
+       COUNT(i.product_id) AS product_lines, COALESCE(SUM(i.quantity_ordered), 0) AS units_due
+FROM supplier_order AS so
+JOIN supplier AS s ON s.supplier_id = so.supplier_id
+LEFT JOIN supplier_order_item AS i ON i.supplier_order_id = so.supplier_order_id
+WHERE so.received_at IS NULL
+GROUP BY so.supplier_order_id, s.supplier_name, so.ordered_at
+ORDER BY so.ordered_at, so.supplier_order_id;
+
+SELECT pc.code, COUNT(p.order_id) AS redemptions,
+       SUM(CASE WHEN p.order_id IS NOT NULL THEN o.discount_amount ELSE 0 END) AS discounts_egp
+FROM promo_code AS pc
+LEFT JOIN customer_order AS o ON o.promo_code_id = pc.promo_code_id
+LEFT JOIN payment AS p ON p.order_id = o.order_id
+GROUP BY pc.promo_code_id, pc.code
+ORDER BY redemptions DESC, pc.code;

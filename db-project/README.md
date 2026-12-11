@@ -1,0 +1,105 @@
+# Scent & Grain — E-Commerce Order Processing System
+
+A Flask + MySQL demonstration store for perfumes and leather goods. Prices are in Egyptian pounds (EGP). The payment flow is a **demo only**: it records card/cash method and payment data but does not contact a real payment provider.
+
+## Requirements
+
+- MySQL 8.0.16 or later (CHECK constraints are enforced from this version)
+- Python 3.11 or later
+- MySQL Workbench (recommended) or the MySQL command-line client
+
+## 1. Create a fresh database
+
+Run these scripts in order, in the same MySQL connection:
+
+1. `database_DDL.sql` — creates `unique_collection`, all tables, constraints, triggers and stored procedures.
+2. `database_DML.sql` — inserts the demo accounts, catalog, sample orders, supplier deliveries and cart data, then runs the five report queries.
+
+The DDL starts with `DROP DATABASE IF EXISTS unique_collection`, so running it **deletes any existing `unique_collection` database** and rebuilds it empty. Back up anything you want to keep first. Run `database_DML.sql` after it to load the sample data. The setup assumes the MySQL 8 defaults for InnoDB and utf8mb4.
+
+A fresh seed contains 13 tables, four paid orders and EGP 37,657.02 in payments. To verify:
+
+```sql
+USE unique_collection;
+SHOW TABLES;
+SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
+```
+
+## 2. Configure and run the website
+
+Open this project folder in VS Code or a terminal. Create a virtual environment and install dependencies:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+source .venv/bin/activate
+python -m pip install -r website/requirements.txt
+```
+
+Set the database connection environment variables before starting the site:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `UC_DB_HOST` | `127.0.0.1` | MySQL host |
+| `UC_DB_PORT` | `3306` | MySQL port |
+| `UC_DB_USER` | `root` | MySQL username |
+| `UC_DB_PASSWORD` | empty | MySQL password |
+| `UC_DB_NAME` | `unique_collection` | Database name |
+| `UC_WEB_PORT` | `8080` | Local web port |
+| `UC_SECRET_KEY` | generated at startup | Set a stable random secret for deployment |
+
+Example (PowerShell):
+
+```powershell
+$env:UC_DB_USER = "root"
+$env:UC_DB_PASSWORD = "your-local-mysql-password"
+python website/app.py
+```
+
+Open `http://127.0.0.1:8080`. Stop the server with Ctrl+C. Do not commit real passwords or secret keys.
+
+## 3. Demo accounts
+
+All seeded accounts use the shared demo password `CollectionDemo27!`.
+
+| Role | Email | Starting state |
+|---|---|---|
+| Customer | `omar@scentandgrain.example` | Perfume and card holder in cart |
+| Customer | `salma@scentandgrain.example` | Cart contains one GUESS Seductive Red EDT 75 mL; zero units are in stock |
+| Admin | `mhelragal2@gmail.com` | Inventory, deliveries, promos and reports |
+
+## 4. Main demonstrations
+
+- **Admin:** create/edit products, search inventory, inspect low stock, place and receive supplier orders, manage promo codes/categories/suppliers, and view the five reports.
+- **Customer:** register/sign in, edit profile, change password, search/browse products, manage cart quantities, check out with a shipping address and card/cash demo method, apply a promo, and view order history.
+- **Checkout:** the website checks current price and stock before showing the quote. The database checkout procedure rechecks stock under locks, records order lines and the payment, decrements inventory, clears the cart and commits as one transaction. A failed checkout rolls back.
+- **Supplier receipt:** receiving a pending supplier order fires a trigger that adds received quantities to product stock. Repeated receipt is blocked by the procedure/trigger rules.
+
+## 5. Database design and normalization note
+
+The order stores `shipping_recipient`, `shipping_phone`, `shipping_address_line`, `shipping_city` and `shipping_postal_code` as an **order-time shipping snapshot**. There is no `address_id` foreign key and no duplicate `customer_address` insert. Each snapshot attribute describes the destination for that specific `order_id`; it does not depend on a separate address row. This preserves the destination used for historical orders even if the customer later moves, while avoiding the transitive dependency `order_id → address_id → address details`.
+
+`order_detail` has the composite key `(order_id, product_id)`; its quantity and paid unit price depend on the whole key. Product category and supplier descriptions remain in their own lookup tables. `unit_price_paid` is historical transaction data, not a copy of the current catalog price.
+
+Phone numbers accept an optional leading `+`, digits, spaces, parentheses and hyphens, with length constrained by the database and form validation. Product prices must be greater than zero; free products are not part of this store's business rules.
+
+## 6. Project files
+
+- `database_DDL.sql` — schema, constraints, triggers and procedures.
+- `database_DML.sql` — repeatable-on-fresh-database demo seed and report queries.
+- `website/app.py` — Flask routes, validation, sessions and database operations.
+- `website/templates/` — customer and admin HTML templates.
+- `website/static/style.css` — site styling.
+- `website/reports.py` — report query definitions.
+- `website/requirements.txt` — Python dependencies.
+- `report.pdf` — features, ERD, schema, normalization, screens and the supplied team roster.
+
+## Branded catalog
+
+The catalog has 14 products. MySQL stores each product's SKU, price, stock and supplier. Flask uses the SKU to look up its photo filename and source in `website/catalog_photos.json`. The browser loads the WebP file from `website/static/products/`. Keeping the photos as static files lets the browser cache them and keeps image downloads separate from checkout queries. Products without a matching photo use a category illustration. When a SKU changes, its photo mapping needs to be updated too.
+
+The photo metadata identifies the original retailers and price sources. The brand names identify the products featured in the course demonstration. The repository includes third-party photographs and makes no claim to ownership of them.
+
+To demonstrate a stock failure, sign in as Salma, open her cart and review the order. The store reports that GUESS Seductive Red is unavailable. Order 302 includes ten bottles of this perfume, so confirming that delivery makes it available again.

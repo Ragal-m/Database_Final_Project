@@ -1,0 +1,109 @@
+{% extends "base.html" %}{% block content %}
+{% if page=='inventory' %}<h1>Product inventory</h1>
+<div class="filters">
+<form class="search">
+<input type="hidden" name="p" value="inventory">
+<input name="q" placeholder="Product name or SKU" aria-label="Search inventory" value="{{ q }}">
+<label>
+<input type="checkbox" name="low" {% if low %}checked{% endif %}> Low stock</label>
+<button>Filter</button>
+</form>
+<a class="buy" href="?p=product">Add product</a>
+</div>
+{% for p in items %}<section class="row">
+<div>
+<small>{{ p.sku }} · {{ p.supplier_name }}</small>
+<h3>{{ p.product_name }}</h3>
+<p>{{ p.current_price|money }} · {{ 'Active' if p.is_active else 'Hidden' }}</p>
+</div>
+<div>
+<strong>{{ p.stock_quantity }} in stock</strong>
+<p>Reorder at {{ p.reorder_level }}</p>
+</div>
+<a href="?p=product&id={{ p.product_id }}">Edit</a>
+<a href="?p=deliveries&supplier={{ p.supplier_id }}">Reorder</a>
+</section>{% else %}<p class="empty">No matching products.</p>{% endfor %}
+{% elif page=='product' %}<h1>{{ 'Edit product' if item else 'Add product' }}</h1>
+<section class="panel narrow">
+<form method="post">{{ token('product') }}<input type="hidden" name="id" value="{{ item.product_id or 0 }}">
+{{ field('Product name','name',item.product_name) }}{{ field('SKU','sku',item.sku) }}{{ field('Description','description',item.description or '','text',false) }}
+<label>Category<select name="category">{% for c in categories %}<option value="{{ c.category_id }}" {% if c.category_id==item.category_id %}selected{% endif %}>{{ c.category_name }}</option>{% endfor %}</select>
+</label>
+<label>Supplier<select name="supplier">{% for s in suppliers %}<option value="{{ s.supplier_id }}" {% if s.supplier_id==item.supplier_id %}selected{% endif %}>{{ s.supplier_name }}</option>{% endfor %}</select>
+</label>
+{{ field('Price (EGP)','price',item.current_price,'number') }}{% if not item %}{{ field('Opening stock','stock',0,'number') }}{% endif %}{{ field('Reorder level','level',item.reorder_level or 0,'number') }}
+<label>
+<input type="checkbox" name="active" {% if not item or item.is_active %}checked{% endif %}> Available in catalog</label>
+<button>Save product</button>
+</form>
+</section>
+{% elif page=='deliveries' %}<h1>Supplier deliveries</h1>
+<div class="twocol">
+<section class="panel">
+<h2>Delivery log</h2>{% for o in orders %}<article class="entry">
+<h3>#{{ o.supplier_order_id }} · {{ o.supplier_name }}</h3>
+<p>{{ 'Received ' ~ o.received_at if o.received_at else 'Pending · placed ' ~ o.ordered_at }}</p>{{ table(o.lines) }}{% if not o.received_at %}<form method="post">{{ token('receive') }}<input type="hidden" name="id" value="{{ o.supplier_order_id }}">
+<button>Confirm arrival</button>
+</form>{% endif %}</article>{% else %}<p>No deliveries yet.</p>{% endfor %}</section>
+<aside class="panel">
+<h2>Place supplier order</h2>
+<form>
+<input type="hidden" name="p" value="deliveries">
+<label>Supplier<select name="supplier">{% for s in suppliers %}<option value="{{ s.supplier_id }}" {% if s.supplier_id==sid %}selected{% endif %}>{{ s.supplier_name }}</option>{% endfor %}</select>
+</label>
+<button>Show supplier products</button>
+</form>
+<form method="post">{{ token('supply') }}<input type="hidden" name="supplier" value="{{ sid }}">{% for p in items %}{{ field(p.product_name ~ ' · ' ~ p.stock_quantity ~ ' in stock','units[' ~ p.product_id ~ ']','','number',false) }}{% endfor %}<button>Place supplier order</button>
+</form>
+</aside>
+</div>
+{% elif page=='promos' %}<h1>Promo codes</h1>
+<div class="twocol">
+<section class="panel">
+<h2>Discounts</h2>{% for r in promos %}<div class="row">
+<div>
+<strong>{{ r.code }}</strong>
+<p>{{ r.discount_percent }}% · {{ r.status }}</p>
+</div>
+<a href="?p=promos&id={{ r.promo_code_id }}">Edit</a>
+</div>{% endfor %}</section>
+<aside class="panel">
+<h2>{{ 'Edit code' if item else 'Create code' }}</h2>
+<form method="post">{{ token('promo') }}<input type="hidden" name="id" value="{{ item.promo_code_id or 0 }}">{{ field('Code','code',item.code) }}{{ field('Discount (%)','percent',item.discount_percent,'number') }}{{ field('Starts','starts',item.starts_at.strftime('%Y-%m-%dT%H:%M') if item else now,'datetime-local') }}{{ field('Ends (optional)','ends',item.ends_at.strftime('%Y-%m-%dT%H:%M') if item.ends_at else '','datetime-local',false) }}
+<label>
+<input type="checkbox" name="active" {% if not item or item.is_active %}checked{% endif %}> Enabled</label>
+<button>Save code</button>
+</form>{% if item %}<a href="?p=promos">Create another code</a>{% endif %}</aside>
+</div>
+{% elif page=='categories' %}<h1>Categories</h1>
+<div class="twocol">
+<section class="panel">
+<h2>Existing categories</h2>{% for r in records %}<div class="row">
+<strong>{{ r.category_name }}</strong>
+<a href="?p=categories&id={{ r.category_id }}">Edit</a>
+</div>{% else %}<p>No categories yet.</p>{% endfor %}</section>
+<aside class="panel">
+<h2>{{ 'Edit category' if item else 'Add category' }}</h2>
+<form method="post">{{ token('category') }}<input type="hidden" name="id" value="{{ item.category_id or 0 }}">{{ field('Category name','name',item.category_name) }}<button>Save category</button>
+</form>{% if item %}<a href="?p=categories">Add another</a>{% endif %}</aside>
+</div>
+{% elif page=='suppliers' %}<h1>Suppliers</h1>
+<div class="twocol">
+<section class="panel">
+<h2>Supplier list</h2>{% for r in records %}<div class="row">
+<div>
+<strong>{{ r.supplier_name }}</strong>
+<p>{{ r.contact_email or 'No email' }} · {{ r.contact_phone or 'No phone' }}</p>
+</div>
+<a href="?p=suppliers&id={{ r.supplier_id }}">Edit</a>
+</div>{% else %}<p>No suppliers yet.</p>{% endfor %}</section>
+<aside class="panel">
+<h2>{{ 'Edit supplier' if item else 'Add supplier' }}</h2>
+<form method="post">{{ token('supplier') }}<input type="hidden" name="id" value="{{ item.supplier_id or 0 }}">{{ field('Supplier name','name',item.supplier_name) }}{{ field('Contact email','email',item.contact_email or '', 'email',false) }}{{ field('Contact phone','phone',item.contact_phone or '', 'tel',false) }}<button>Save supplier</button>
+</form>{% if item %}<a href="?p=suppliers">Add another</a>{% endif %}</aside>
+</div>
+{% elif page=='reports' %}<h1>Store reports</h1>
+<nav class="pills">{% for k,r in reports.items() %}<a href="?p=reports&report={{ k }}" class="{{ 'on' if key==k }}">{{ r[0] }}</a>{% endfor %}</nav>
+<section class="panel">
+<h2>{{ label }}</h2>{{ table(records) }}</section>{% endif %}
+{% endblock %}

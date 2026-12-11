@@ -1,0 +1,108 @@
+{% extends "base.html" %}{% block content %}
+{% if page=='shop' %}
+<header class="shophead">
+<h1>The collection</h1>
+<p>Fragrances, wallets and card holders.</p>
+</header>
+<div class="filters">
+<nav class="pills">
+<a href="{{ url_for('index',p='shop',q=q) }}" class="{{ 'on' if not cat }}">All pieces</a>
+{% for c in categories %}<a href="{{ url_for('index',p='shop',category=c.category_id,q=q) }}" class="{{ 'on' if cat==c.category_id }}">{{ c.category_name }}</a>{% endfor %}</nav>
+<form class="search">
+<input type="hidden" name="p" value="shop">
+<input type="hidden" name="category" value="{{ cat }}">
+<input aria-label="Search catalog" name="q" value="{{ q }}" placeholder="Search the collection">
+<button>Search</button>
+</form>
+</div>
+<section class="grid">{% for p in items %}{% set category=p.category_name|lower %}<article class="piece">
+{% set product_info=catalog_photos.get(p.sku) %}
+{% if product_info %}
+<a class="catalog-photo" href="{{ product_info.source }}" aria-label="Photo source for {{ p.product_name }}">
+<img src="{{ url_for('static',filename='products/'+product_info.file) }}" alt="{{ p.product_name }}" loading="lazy">
+</a>
+{% else %}<div class="still {{ 'rose' if 'women' in category else 'amber' if 'perfume' in category else 'tan' if 'card' in category else 'ink' }}" aria-hidden="true">
+<div class="object {{ 'bottle' if 'perfume' in category else 'holder' if 'card' in category else 'wallet' }}">
+<i>
+</i>
+<span>SG</span>
+</div>
+</div>
+{% endif %}<div class="details">
+<small>{{ p.category_name }}</small>
+<h2>{{ p.product_name }}</h2>{% if p.description %}<p>{{ p.description }}</p>{% endif %}<div class="split">
+<strong>{{ p.current_price|money }}</strong>
+<small>{{ 'In stock' if p.stock_quantity else 'Sold out' }}</small>
+</div>
+{% if p.stock_quantity and session.role=='customer' %}<form method="post">{{ token('add') }}<input type="hidden" name="product_id" value="{{ p.product_id }}">
+<input type="hidden" name="quantity" value="1">
+<button>Add to cart</button>
+</form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
+</article>{% else %}<p class="empty">No matching products. <a href="?p=shop">Clear filters</a>
+</p>{% endfor %}</section>
+{% elif page in ['signup','login','account'] %}
+<section class="panel narrow">
+<h1>{{ {'login':'Sign in','signup':'Create an account','account':'Your account'}[page] }}</h1>
+<form method="post">{{ token('profile' if page=='account' else page) }}
+{% if page=='login' %}<label>Account type<select name="role">
+<option value="customer">Customer</option>
+<option value="admin">Admin</option>
+</select>
+</label>{% else %}{{ field('Full name','full_name',u.full_name if u else '') }}{% endif %}
+{{ field('Email','email',u.email if u else '','email') }}{% if page!='account' %}{{ field('Password','password','','password') }}{% endif %}
+<button>{{ {'login':'Sign in','signup':'Create account','account':'Save changes'}[page] }}</button>
+</form>
+{% if page=='account' %}<hr>
+<h2>Change password</h2>
+<form method="post">{{ token('password') }}{{ field('Current password','old_password','','password') }}{{ field('New password','new_password','','password') }}{{ field('Confirm new password','confirm_password','','password') }}<button>Change password</button>
+</form>{% endif %}
+{% if page=='login' %}<p>
+<a href="?p=signup">Create a customer account</a>
+</p>{% elif page=='signup' %}<p>
+<a href="?p=login">Already registered? Sign in</a>
+</p>{% endif %}</section>
+{% elif page in ['cart','checkout'] %}
+<h1>{{ 'Your cart' if page=='cart' else 'Review checkout' }}</h1>{% if not items %}<p class="empty">Your cart is empty. <a href="?p=shop">Browse the collection</a>
+</p>{% else %}
+<div class="twocol">
+<section class="panel">{% for p in items %}<article class="line">
+<div>
+<h3>{{ p.product_name }}</h3>
+<p>{{ p.current_price|money }} each · {{ p.stock_quantity }} available</p>
+</div>
+<strong>{{ p.line_total|money }}</strong>
+{% if page=='cart' %}<form method="post">{{ token('set') }}<input type="hidden" name="product_id" value="{{ p.product_id }}">{{ field('Quantity','quantity',p.quantity,'number') }}<button>Update</button>
+</form>
+<form method="post">{{ token('remove') }}<input type="hidden" name="product_id" value="{{ p.product_id }}">
+<button>Remove</button>
+</form>{% else %}<span>Quantity {{ p.quantity }}</span>{% endif %}</article>{% endfor %}</section>
+<aside class="panel">
+<h2>Order summary</h2>{% if page=='cart' %}<p>Subtotal <strong>{{ subtotal|money }}</strong>
+</p>
+<form method="post">{{ token('quote') }}<h3>Shipping details</h3>{{ field('Recipient name','recipient','') }}{{ field('Phone','phone','', 'tel') }}{{ field('Address','address_line','') }}{{ field('City','city','') }}{{ field('Postal code (optional)','postal_code','','text',false) }}<label>Payment method<select name="method" required>
+<option value="">Choose a method</option>
+<option value="card">Card (demo)</option>
+<option value="cash">Cash on delivery</option>
+</select>
+</label>{{ field('Promo code (optional)','code','','text',false) }}<button>Check stock and review checkout</button>
+</form>
+{% elif session.quote %}{% set q=session.quote %}<p>Subtotal · {{ q.sub|money }}</p>
+<p>Discount · {{ q.discount|money }}</p>
+<h3>Total · {{ q.total|money }}</h3>
+<h3>Ship to</h3>
+<p>{{ q.recipient }}<br>{{ q.phone }}<br>{{ q.address_line }}<br>{{ q.city }}{% if q.postal_code %} · {{ q.postal_code }}{% endif %}</p>
+<p>Payment: {{ q.method|title }}</p>
+<p>This demo payment completes the order without charging a card.</p>
+<form method="post">{{ token('pay') }}<input type="hidden" name="reference" value="{{ q.ref }}">
+<button>Confirm {{ q.method }} payment · {{ q.total|money }}</button>
+</form>
+<a href="?p=cart">Edit cart</a>
+{% else %}<a href="?p=cart">Return to cart for a current total</a>{% endif %}</aside>
+</div>{% endif %}
+{% elif page=='orders' %}<h1>Your orders</h1>{% for o in orders %}<section class="panel">
+<div class="split">
+<h2>Order #{{ o.order_id }}</h2>
+<strong>{{ o.amount_paid|money }} paid</strong>
+</div>
+<p>{{ o.ordered_at }}{% if o.code %} · {{ o.code }} saved {{ o.discount_amount|money }}{% endif %}</p>{% if o.shipping_address_line %}<p>Ship to: {{ o.shipping_recipient }}, {{ o.shipping_address_line }}, {{ o.shipping_city }} · {{ o.shipping_phone }}</p>{% else %}<p>Shipping address was not recorded for this older order.</p>{% endif %}<p>Payment: {{ o.method|title }}</p>{{ table(o.lines) }}</section>{% else %}<p class="empty">Your completed orders will appear here.</p>{% endfor %}{% endif %}
+{% endblock %}

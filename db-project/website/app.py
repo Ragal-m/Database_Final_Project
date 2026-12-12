@@ -250,29 +250,40 @@ def handle_action():
 def shop_options(data, args):
     categories = data["categories"]
     perfumes = {c["category_id"] for c in categories if "perfume" in c["category_name"].lower()}
-    groups = {"Men": [], "Women": [], "Unisex": []}
+    departments = {0: "Perfumes"} if perfumes else {}
+    for c in categories:
+        if c["category_name"].lower() in ("card holders", "wallets"):
+            departments[c["category_id"]] = c["category_name"]
+    menus = {key: {"Men": [], "Women": [], "Unisex": []} for key in departments}
     for item in fetch("""
         SELECT p.sku, p.product_name, c.category_name, p.category_id
         FROM product p JOIN category c USING(category_id)
-        WHERE p.is_active = 1 AND c.category_name LIKE '%Perfume%'
-        ORDER BY p.product_name
+        WHERE p.is_active = 1 ORDER BY p.product_name
     """):
-        if "unisex" in item["product_name"].lower():
+        key = 0 if item["category_id"] in perfumes else item["category_id"]
+        if key not in menus:
+            continue
+        name = item["product_name"].lower()
+        if "unisex" in name:
             group = "Unisex"
-        elif "women" in item["category_name"].lower():
+        elif "women" in name or "women" in item["category_name"].lower():
             group = "Women"
-        else:
+        elif key == 0 or "men's" in name or item["sku"] in {"UC-CH-TH", "UC-CH-CK", "UC-WT-LA", "UC-WT-TH"}:
             group = "Men"
-        groups[group].append(item)
+        else:
+            group = "Unisex"
+        menus[key][group].append(item)
 
-    audience = args.get("perfumes", "")
-    if audience not in (*groups, "all") or data["cat"]:
+    cat = data["cat"]
+    audience = args.get("audience" if cat else "perfumes", "")
+    if cat not in menus or audience not in ("Men", "Women", "Unisex", "all"):
         audience = ""
     items = data["items"]
     if audience:
-        skus = {p["sku"] for p in groups[audience]} if audience != "all" else None
-        items = [p for p in items if p["category_id"] in perfumes and
-                 (skus is None or p["sku"] in skus)]
+        groups = menus[cat]
+        choices = groups.values() if audience == "all" else [groups[audience]]
+        skus = {p["sku"] for group in choices for p in group}
+        items = [p for p in items if p["sku"] in skus]
 
     sorts = {"newest": "Newest", "high": "Price: High to Low",
              "low": "Price: Low to High", "best": "Best selling"}
@@ -292,9 +303,9 @@ def shop_options(data, args):
 
     title = next((c["category_name"] for c in categories if c["category_id"] == data["cat"]), "The collection")
     if audience:
-        title = {"all": "All perfumes", "Men": "Men’s perfumes",
-                 "Women": "Women’s perfumes", "Unisex": "Unisex perfumes"}[audience]
-    data.update(items=items, groups=groups, perfume_ids=perfumes, audience=audience,
+        prefix = {"all": "All", "Men": "Men’s", "Women": "Women’s", "Unisex": "Unisex"}
+        title = prefix[audience] + " " + departments[cat].lower()
+    data.update(items=items, departments=departments, menus=menus, perfume_ids=perfumes, audience=audience,
                 sort=sort, sorts=sorts, collection_title=title)
 
 

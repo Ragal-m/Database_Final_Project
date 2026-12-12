@@ -1,132 +1,56 @@
 {
   "UC-SWY-P": {
-    "file": "uc-swy-p.webp",
-    "source": "https://www.chezlavaux.com/products/emporio-armani-stronger-with-you-parfum",
-    "price_source": "https://www.chezlavaux.com/products/emporio-armani-stronger-with-you-parfum",
-    "original_currency": "EGP",
-    "original_price": "7580",
-    "original_egp": "7580.00"
+    "file": "uc-swy-p.webp"
   },
   "UC-SWY-I": {
-    "file": "uc-swy-i.webp",
-    "source": "https://www.chezlavaux.com/products/emporio-armani-stronger-with-you-intensely",
-    "price_source": "https://www.faces.eg/en/p/armani-stronger-with-you-intensely-eau-de-parfum-001714478500.html",
-    "original_currency": "EGP",
-    "original_price": "7200",
-    "original_egp": "7200.00"
+    "file": "uc-swy-i.webp"
   },
   "UC-SWY-A": {
-    "file": "uc-swy-a.webp",
-    "source": "https://www.chezlavaux.com/products/emporio-armani-stronger-with-you-absolutely",
-    "price_source": "https://www.chezlavaux.com/products/emporio-armani-stronger-with-you-absolutely",
-    "original_currency": "EGP",
-    "original_price": "6000",
-    "original_egp": "6000.00"
+    "file": "uc-swy-a.webp"
   },
   "UC-SWY-PW": {
-    "file": "uc-swy-pw.webp",
-    "source": "https://perfumeonline.ca/collections/new-arrivals/products/armani-stronger-you-powerfully",
-    "price_source": "https://www.faces.eg/en/p/armani-stronger-with-you-powerfully-eau-de-parfum-pm001717830610.html",
-    "original_currency": "EGP",
-    "original_price": "7200",
-    "original_egp": "7200.00"
+    "file": "uc-swy-pw.webp"
   },
   "UC-CH-TH": {
-    "file": "uc-ch-th.webp",
-    "source": "https://usa.tommy.com/en/men/shoes-accessories/bags-wallets/hilfiger-logo-leather-card-holder/198928768529.html",
-    "price_source": "https://usa.tommy.com/en/men/shoes-accessories/bags-wallets/hilfiger-logo-leather-card-holder/198928768529.html",
-    "original_currency": "USD",
-    "original_price": "54.5",
-    "original_egp": "2945.56",
-    "rate": "54.0469",
-    "rate_date": "2026-12-08",
-    "rate_source": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/ExchangeRatesListing.aspx"
+    "file": "uc-ch-th.webp"
   },
   "UC-CH-CK": {
-    "file": "uc-ch-ck.webp",
-    "source": "https://www.calvinklein.us/en/men/accessories/wallets/emblem-logo-cardholder/4D1168G-UB1.html?journey=Folder_0000159",
-    "price_source": "https://www.calvinklein.us/en/men/accessories/wallets/emblem-logo-cardholder/4D1168G-UB1.html?journey=Folder_0000159",
-    "original_currency": "USD",
-    "original_price": "59",
-    "original_egp": "3188.77",
-    "rate": "54.0469",
-    "rate_date": "2026-12-08",
-    "rate_source": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/ExchangeRatesListing.aspx"
+    "file": "uc-ch-ck.webp"
   },
   "UC-CH-LV": {
-    "file": "uc-ch-lv.webp",
-    "source": "https://refinedluxury.co.uk/products/louis-vuitton-porte-cartes-double-card-holder-m62170",
-    "price_source": "https://us.louisvuitton.com/eng-us/products/double-card-holder-monogram-eclipse-014627/M62170",
-    "original_currency": "USD",
-    "original_price": "385",
-    "original_egp": "20808.06",
-    "rate": "54.0469",
-    "rate_date": "2026-12-08",
-    "rate_source": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/ExchangeRatesListing.aspx"
+    "file": "uc-ch-lv.webp"
   },
   "UC-WT-LA": {
-    "file": "uc-wt-la.webp",
-    "source": "https://www.lacoste.com.eg/en/wallets-small-leather-goods/mens-lacoste-foldable-calfskin-wallet/NH4061CE.html",
-    "price_source": "https://www.lacoste.com.eg/en/wallets-small-leather-goods/mens-lacoste-foldable-calfskin-wallet/NH4061CE.html",
-    "original_currency": "EGP",
-    "original_price": "5250",
-    "original_egp": "5250.00"
+    "file": "uc-wt-la.webp"
   },
   "UC-WT-CK": {
-    "file": "uc-wt-ck.webp",
-    "source": "https://www.calvinklein.us/en/men/accessories/wallets/saffiano-leather-slim-bifold-wallet/40W0500R-UB1.html",
-    "price_source": "https://www.calvinklein.us/en/men/accessories/wallets/saffiano-leather-slim-bifold-wallet/40W0500R-UB1.html",
-    "original_currency": "USD",
-    "original_price": "69",
-    "original_egp": "3729.24",
-    "rate": "54.0469",
-    "rate_date": "2026-12-08",
-    "rate_source": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/ExchangeRatesListing.aspx"
+    "file": "uc-wt-ck.webp"
   },
   "UC-WT-LV": {
-    "file": "uc-wt-lv.webp",
-    "source": "https://www.goat.com/en-gb/apparel/louis-vuitton-slender-wallet-black-monogram-eclipse-canvas-m62294",
-    "price_source": "https://us.louisvuitton.com/eng-us/products/slender-wallet-monogram-eclipse-nvprod470030v/M62294",
-    "original_currency": "USD",
-    "original_price": "495",
-    "original_egp": "26753.22",
-    "rate": "54.0469",
-    "rate_date": "2026-12-08",
-    "rate_source": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/ExchangeRatesListing.aspx"
+    "file": "uc-wt-lv.webp"
   },
   "UC-WT-TH": {
-    "file": "uc-wt-th.webp",
-    "source": "https://usa.tommy.com/en/men/shoes-accessories/bags-wallets/leather-card-coin-wallet/AM13340-BDS.html",
-    "price_source": "https://usa.tommy.com/en/men/shoes-accessories/bags-wallets/leather-card-coin-wallet/AM13340-BDS.html",
-    "original_currency": "USD",
-    "original_price": "79.5",
-    "original_egp": "4296.73",
-    "rate": "54.0469",
-    "rate_date": "2026-12-08",
-    "rate_source": "https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/ExchangeRatesListing.aspx"
+    "file": "uc-wt-th.webp"
   },
   "SG-GUESS-RED": {
-    "file": "sg-guess-red.webp",
-    "source": "https://ramfabeauty.com/collections/women-perfume/products/guess-seductive-red-edt-women-perfume-75ml",
-    "price_source": "https://www.guess.eg/en/fragrance/guess-seductive-red-for-women-edt-75ml/32240.html",
-    "original_currency": "EGP",
-    "original_price": "2925",
-    "original_egp": "2925.00"
+    "file": "sg-guess-red.webp"
   },
   "SG-SWY-AMBER": {
-    "file": "sg-swy-amber.webp",
-    "source": "https://ramfabeauty.com/products/stronger-with-you-amber-emporio-armani-edp-men-perfume-100ml",
-    "price_source": "https://ramfabeauty.com/products/stronger-with-you-amber-emporio-armani-edp-men-perfume-100ml",
-    "original_currency": "EGP",
-    "original_price": "9400",
-    "original_egp": "9400.00"
+    "file": "sg-swy-amber.webp"
   },
   "SG-LVEB": {
-    "file": "sg-lveb.webp",
-    "source": "https://perfumeonline.ca/collections/featured-products/products/la-vie-est-belle",
-    "price_source": "https://www.faces.eg/en/p/lancome-la-vie-est-belle-eau-de-parfum-PM_LANCOME_La_Vie_Est_Belle_EDP.html",
-    "original_currency": "EGP",
-    "original_price": "8700",
-    "original_egp": "8700.00"
+    "file": "sg-lveb.webp"
+  },
+  "SG-W-CK": {
+    "file": "sg-w-ck.png"
+  },
+  "SG-W-TH": {
+    "file": "sg-w-th.png"
+  },
+  "SG-W-EA": {
+    "file": "sg-w-ea.jpg"
+  },
+  "SG-W-EAW1": {
+    "file": "sg-w-eaw1.jpg"
   }
 }

@@ -98,10 +98,10 @@ Phone numbers accept an optional leading `+`, digits, spaces, parentheses and hy
 
 ## Branded catalog
 
-The catalog has 14 products. MySQL stores each product's SKU, price, stock and supplier. Flask uses the SKU to look up its photo filename and source in `website/catalog_photos.json`. The browser loads the WebP file from `website/static/products/`. Keeping the photos as static files lets the browser cache them and keeps image downloads separate from checkout queries. Products without a matching photo use a category illustration. When a SKU changes, its photo mapping needs to be updated too.
+The catalog has 18 products. MySQL stores each product's SKU, price, stock and supplier. Flask uses the SKU to look up its photo filename in `website/catalog_photos.json`. The browser loads the image file from `website/static/products/`. Keeping the photos as static files lets the browser cache them and keeps image downloads separate from checkout queries. Products without a matching photo use a category illustration. When a SKU changes, its photo mapping needs to be updated too.
 
 The supplier directory uses public contact details from [D&D Perfumum](https://eg-ddperfumum.com/contact-us/) and [Crafted Galleria](https://craftedgalleria.com/pages/contact). The purchasing records are classroom exercises.
 
-The photo metadata identifies the original retailers and price sources. The brand names identify the products featured in the course project. The repository includes third-party photographs and makes no claim to ownership of them.
+The brand names identify the products featured in the course project. The repository includes third-party photographs and makes no claim to ownership of them.
 
 To check how the store handles insufficient stock, sign in as Salma, open her cart and review the order. The store reports that Stronger With You Powerfully is unavailable. Order 302 includes ten bottles of this perfume, so confirming that delivery makes it available again.

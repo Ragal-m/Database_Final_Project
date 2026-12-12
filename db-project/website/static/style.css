@@ -291,7 +291,7 @@ footer {
   gap:1rem}
 }
 
-.catalog-photo{height:185px;display:block;background:white;text-align:center}.catalog-photo img{width:100%;height:100%;object-fit:contain}
+.catalog-photo{overflow:hidden;height:185px;display:block;background:white;text-align:center}.catalog-photo img{width:100%;height:100%;object-fit:contain}
 
 .price-reference{display:none}
 
@@ -371,3 +371,8 @@ main:has(.shop-tools) { padding-top:0 }
   .perfume-columns a { margin-bottom:.5rem }
   .collection-heading { margin-top:1.4rem }
 }
+
+.catalog-photo img[src$="sg-w-ck.png"]{transform:scale(1.6)}
+.catalog-photo img:is([src$="sg-w-th.png"],[src$="uc-ch-ck.webp"],[src$="uc-wt-ck.webp"],[src$="uc-ch-th.webp"],[src$="uc-wt-la.webp"]){padding:31px 12%}
+.catalog-photo img[src$="sg-w-ea.jpg"]{transform:scale(1.5)}
+.catalog-photo img[src$="sg-w-eaw1.jpg"]{transform:scale(1.35)}

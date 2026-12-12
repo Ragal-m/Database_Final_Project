@@ -3,34 +3,32 @@
 <div class="shop-tools">
 <nav class="departments" aria-label="Shop categories">
 <a href="{{ url_for('index',p='shop',sort=sort,q=q) }}" {% if not cat and not audience %}aria-current="page"{% endif %}>All</a>
-{% if perfume_ids %}
-<details class="perfume-menu">
-<summary {% if audience or cat in perfume_ids %}class="selected"{% endif %}>Perfumes</summary>
+{% for key, department in departments.items() %}
+<details class="perfume-menu" name="departments">
+<summary {% if (key and cat==key) or (not key and (cat in perfume_ids or (not cat and audience))) %}class="selected"{% endif %}>{{ department }}</summary>
 <div class="perfume-panel">
 <div class="perfume-columns">
-{% for label, products in groups.items() %}
-{% if products %}
+{% for label, products in menus[key].items() if products %}
 <div>
-<a class="group-title" href="{{ url_for('index',p='shop',perfumes=label,sort=sort,q=q) }}">{{ label }}</a>
+<a class="group-title" href="{{ url_for('index',p='shop',category=key,audience=label,sort=sort) if key else url_for('index',p='shop',perfumes=label,sort=sort) }}">{{ label }}</a>
 {% for product in products %}
 <a href="{{ url_for('index',p='shop',q=product.product_name,sort=sort) }}">{{ product.product_name }}</a>
 {% endfor %}
 </div>
-{% endif %}
 {% endfor %}
 </div>
-<a class="all-perfumes" href="{{ url_for('index',p='shop',perfumes='all',sort=sort) }}">Shop all perfumes <span aria-hidden="true">→</span></a>
+<a class="all-perfumes" href="{{ url_for('index',p='shop',category=key,sort=sort) if key else url_for('index',p='shop',perfumes='all',sort=sort) }}">Shop all {{ department|lower }} <span aria-hidden="true">→</span></a>
 </div>
 </details>
-{% endif %}
-{% for c in categories if c.category_id not in perfume_ids %}
+{% endfor %}
+{% for c in categories if c.category_id not in perfume_ids and c.category_id not in departments %}
 <a href="{{ url_for('index',p='shop',category=c.category_id,sort=sort,q=q) }}" {% if cat==c.category_id %}aria-current="page"{% endif %}>{{ c.category_name }}</a>
 {% endfor %}
 </nav>
 <form class="catalog-search" id="shop-filter" method="get">
 <input type="hidden" name="p" value="shop">
 {% if cat %}<input type="hidden" name="category" value="{{ cat }}">{% endif %}
-{% if audience %}<input type="hidden" name="perfumes" value="{{ audience }}">{% endif %}
+{% if audience %}<input type="hidden" name="{{ 'audience' if cat else 'perfumes' }}" value="{{ audience }}">{% endif %}
 <input type="search" aria-label="Search products" name="q" value="{{ q }}" placeholder="Search products">
 <button aria-label="Search" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
 </form>
@@ -38,7 +36,7 @@
 <header class="collection-heading">
 <div><h1>{{ collection_title }}</h1>
 <small>{{ items|length }} {{ 'product' if items|length==1 else 'products' }}</small>
-{% if q %}<a class="clear-query" href="{{ url_for('index',p='shop',category=cat,perfumes=audience,sort=sort) }}">Clear search ×</a>{% endif %}
+{% if q %}<a class="clear-query" href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,sort=sort) }}">Clear search ×</a>{% endif %}
 </div>
 <label>Sort by
 <select form="shop-filter" name="sort" onchange="this.form.requestSubmit()">
@@ -46,8 +44,7 @@
 </select></label>
 </header>
 <script>
-const menu = document.querySelector('.perfume-menu');
-if (menu) {
+for (const menu of document.querySelectorAll('.perfume-menu')) {
   const trigger = menu.querySelector('summary');
   let hoverOpened = false;
   menu.addEventListener('pointerenter', event => {

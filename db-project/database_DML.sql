@@ -36,7 +36,11 @@ VALUES
     (11, 4, 2, 'UC-WT-LV', 'Louis Vuitton Slender Wallet', 4200.00, 5, 2),
     (12, 4, 2, 'UC-WT-TH', 'Tommy Hilfiger Leather Card & Coin Wallet', 3500.00, 5, 2),
     (13, 2, 1, 'SG-SWY-AMBER', 'Emporio Armani Stronger With You Amber 100 mL (Unisex)', 4950.00, 5, 2),
-    (14, 2, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 4700.00, 5, 2);
+    (14, 2, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 4700.00, 5, 2),
+    (15, 3, 2, 'SG-W-CK', 'Calvin Klein Women''s Monogram Card Holder', 2750.00, 5, 2),
+    (16, 3, 2, 'SG-W-TH', 'Tommy Hilfiger Women''s Signature Card Holder', 2850.00, 5, 2),
+    (17, 4, 2, 'SG-W-EA', 'Emporio Armani Women''s Black Leather Wallet', 4350.00, 5, 2),
+    (18, 4, 2, 'SG-W-EAW1', 'Emporio Armani Women''s Long Wallet EAW1', 4450.00, 5, 2);
 
 INSERT INTO customer_order (order_id, customer_id, promo_code_id, shipping_recipient, shipping_phone, shipping_address_line, shipping_city, shipping_postal_code, ordered_at, discount_amount) VALUES
     (101, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 6 DAY + INTERVAL 10 HOUR, 1347.11),

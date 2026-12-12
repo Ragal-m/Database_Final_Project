@@ -23,20 +23,20 @@ INSERT INTO promo_code (promo_code_id, code, discount_percent, starts_at, ends_a
 INSERT INTO product
     (product_id, category_id, supplier_id, sku, product_name, current_price, stock_quantity, reorder_level)
 VALUES
-    (1, 1, 1, 'UC-SWY-P', 'Stronger With You Parfum 100 mL', 7580.00, 2, 2),
-    (2, 2, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 2925, 0, 2),
-    (3, 3, 2, 'UC-CH-TH', 'Tommy Hilfiger Logo Leather Card Holder', 2945.56, 5, 2),
-    (4, 4, 2, 'UC-WT-LA', 'Lacoste Foldable Calfskin Wallet', 5250.00, 5, 2),
-    (5, 4, 2, 'UC-WT-CK', 'Calvin Klein Saffiano Leather Slim Bifold Wallet', 3729.24, 5, 2),
-    (6, 1, 1, 'UC-SWY-I', 'Stronger With You Intensely 100 mL', 7200.00, 5, 2),
-    (7, 1, 1, 'UC-SWY-A', 'Stronger With You Absolutely 100 mL', 6000.00, 5, 2),
-    (8, 1, 1, 'UC-SWY-PW', 'Stronger With You Powerfully 100 mL', 7200.00, 5, 2),
-    (9, 3, 2, 'UC-CH-CK', 'Calvin Klein Emblem Logo Cardholder', 3188.77, 5, 2),
-    (10, 3, 2, 'UC-CH-LV', 'Louis Vuitton Double Card Holder', 20808.06, 5, 2),
-    (11, 4, 2, 'UC-WT-LV', 'Louis Vuitton Slender Wallet', 26753.22, 5, 2),
-    (12, 4, 2, 'UC-WT-TH', 'Tommy Hilfiger Leather Card & Coin Wallet', 4296.73, 5, 2),
-    (13, 2, 1, 'SG-SWY-AMBER', 'Emporio Armani Stronger With You Amber 100 mL (Unisex)', 9400, 5, 2),
-    (14, 2, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 8700, 5, 2);
+    (1, 1, 1, 'UC-SWY-P', 'Stronger With You Parfum 100 mL', 4500.00, 2, 2),
+    (2, 2, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 3200.00, 0, 2),
+    (3, 3, 2, 'UC-CH-TH', 'Tommy Hilfiger Logo Leather Card Holder', 2500.00, 5, 2),
+    (4, 4, 2, 'UC-WT-LA', 'Lacoste Foldable Calfskin Wallet', 3650.00, 5, 2),
+    (5, 4, 2, 'UC-WT-CK', 'Calvin Klein Saffiano Leather Slim Bifold Wallet', 3300.00, 5, 2),
+    (6, 1, 1, 'UC-SWY-I', 'Stronger With You Intensely 100 mL', 4250.00, 5, 2),
+    (7, 1, 1, 'UC-SWY-A', 'Stronger With You Absolutely 100 mL', 4100.00, 5, 2),
+    (8, 1, 1, 'UC-SWY-PW', 'Stronger With You Powerfully 100 mL', 4650.00, 5, 2),
+    (9, 3, 2, 'UC-CH-CK', 'Calvin Klein Emblem Logo Cardholder', 2650.00, 5, 2),
+    (10, 3, 2, 'UC-CH-LV', 'Louis Vuitton Double Card Holder', 3200.00, 5, 2),
+    (11, 4, 2, 'UC-WT-LV', 'Louis Vuitton Slender Wallet', 4200.00, 5, 2),
+    (12, 4, 2, 'UC-WT-TH', 'Tommy Hilfiger Leather Card & Coin Wallet', 3500.00, 5, 2),
+    (13, 2, 1, 'SG-SWY-AMBER', 'Emporio Armani Stronger With You Amber 100 mL (Unisex)', 4950.00, 5, 2),
+    (14, 2, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 4700.00, 5, 2);
 
 INSERT INTO customer_order (order_id, customer_id, promo_code_id, shipping_recipient, shipping_phone, shipping_address_line, shipping_city, shipping_postal_code, ordered_at, discount_amount) VALUES
     (101, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 6 DAY + INTERVAL 10 HOUR, 1347.11),

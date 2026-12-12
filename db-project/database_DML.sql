@@ -1,20 +1,20 @@
 USE unique_collection;
 START TRANSACTION;
 
-SET @demo_hash = '$2y$10$j7WMAky5ggFcnXlExtTHp.LxkGSJkJ5S5c7Sazg3TH1MCzTFBepdW';
+SET @account_hash = '$2b$12$Ov/BNxTGKp303hFuvhtuZeX6rF/HOrIXK27f8wjhKzhvRxI7ppB.K';
 SET @today = CURRENT_DATE;
 INSERT INTO customer (customer_id, full_name, email, password_hash) VALUES
-    (1, 'Mona Adel', 'mona@scentandgrain.example', @demo_hash),
-    (2, 'Karim Ali', 'karim@scentandgrain.example', @demo_hash),
-    (3, 'Salma Amin', 'salma@scentandgrain.example', @demo_hash),
-    (4, 'Omar Hassan', 'omar@scentandgrain.example', @demo_hash);
+    (1, 'Mona Adel', 'mona@scentandgrain.local', @account_hash),
+    (2, 'Karim Ali', 'karim@scentandgrain.local', @account_hash),
+    (3, 'Salma Amin', 'salma@scentandgrain.local', @account_hash),
+    (4, 'Mahmoud Elragal', 'mahelragal2@gmail.com', @account_hash);
 INSERT INTO admin (admin_id, full_name, email, password_hash) VALUES
-    (1, 'Mahmoud Ragal', 'mhelragal2@gmail.com', @demo_hash);
+    (1, 'Mahmoud Elragal', 'mhelragal2@gmail.com', @account_hash);
 INSERT INTO category (category_id, category_name) VALUES
     (1, 'Men''s Perfumes'), (2, 'Women''s Perfumes'), (3, 'Card Holders'), (4, 'Wallets');
-INSERT INTO supplier (supplier_id, supplier_name, contact_email) VALUES
-    (1, 'Delta Fragrances', 'orders@delta-fragrances.example'),
-    (2, 'Nile Leather Goods', 'orders@nile-leather.example');
+INSERT INTO supplier (supplier_id, supplier_name, contact_email, contact_phone) VALUES
+    (1, 'D&D Perfumum', 'sales@eg-ddperfumum.com', '02 0121 235 5666'),
+    (2, 'Crafted Galleria', 'info@craftedgalleria.com', '+20 120 835 9997');
 INSERT INTO promo_code (promo_code_id, code, discount_percent, starts_at, ends_at) VALUES
     (1, 'TEN', 10, @today - INTERVAL 30 DAY, NULL),
     (2, 'LAUNCH20', 20, @today - INTERVAL 30 DAY, @today - INTERVAL 1 DAY),
@@ -49,10 +49,10 @@ INSERT INTO order_detail (order_id, product_id, quantity, unit_price_paid) VALUE
     (103, 3, 3, 2945.56), (103, 4, 1, 5250.00),
     (104, 2, 2, 2925);
 INSERT INTO payment (order_id, payment_reference, method, amount_paid, paid_at) VALUES
-    (101, 'SEED-101', 'card', 12124.01, @today - INTERVAL 6 DAY + INTERVAL 10 HOUR),
-    (102, 'SEED-102', 'cash', 8175.00, @today - INTERVAL 6 DAY + INTERVAL 14 HOUR),
-    (103, 'SEED-103', 'card', 12678.01, @today - INTERVAL 3 DAY + INTERVAL 11 HOUR),
-    (104, 'SEED-104', 'card', 4680.00, @today - INTERVAL 2 DAY + INTERVAL 16 HOUR);
+    (101, 'SG-101', 'card', 12124.01, @today - INTERVAL 6 DAY + INTERVAL 10 HOUR),
+    (102, 'SG-102', 'cash', 8175.00, @today - INTERVAL 6 DAY + INTERVAL 14 HOUR),
+    (103, 'SG-103', 'card', 12678.01, @today - INTERVAL 3 DAY + INTERVAL 11 HOUR),
+    (104, 'SG-104', 'card', 4680.00, @today - INTERVAL 2 DAY + INTERVAL 16 HOUR);
 
 INSERT INTO supplier_order (supplier_order_id, supplier_id, admin_id, ordered_at) VALUES
     (301, 2, 1, @today - INTERVAL 5 DAY),

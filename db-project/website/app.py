@@ -181,11 +181,11 @@ def handle_action():
         if not quote or not secrets.compare_digest(quote["ref"],f.get("reference","")):
             raise ValueError("Review your cart before paying.")
         write("CALL checkout(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,@uc_order)",(
-            uid,quote["code"] or None,"demo-"+quote["ref"],quote["total"],quote["method"],
+            uid,quote["code"] or None,"SG-"+quote["ref"],quote["total"],quote["method"],
             quote["recipient"],quote["phone"],quote["address_line"],quote["city"],quote["postal_code"] or None))
         oid=first("SELECT @uc_order AS id")["id"]
         session.pop("quote")
-        return visit("orders",f"Demo payment accepted. Order #{oid} is complete.")
+        return visit("orders",f"Order #{oid} is complete.")
     if action=="product":
         pid=number(f.get("id"),0)
         product_name=f.get("name","").strip()

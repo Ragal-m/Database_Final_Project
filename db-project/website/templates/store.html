@@ -81,7 +81,7 @@
 </p>
 <form method="post">{{ token('quote') }}<h3>Shipping details</h3>{{ field('Recipient name','recipient','') }}{{ field('Phone','phone','', 'tel') }}{{ field('Address','address_line','') }}{{ field('City','city','') }}{{ field('Postal code (optional)','postal_code','','text',false) }}<label>Payment method<select name="method" required>
 <option value="">Choose a method</option>
-<option value="card">Card (demo)</option>
+<option value="card">Card</option>
 <option value="cash">Cash on delivery</option>
 </select>
 </label>{{ field('Promo code (optional)','code','','text',false) }}<button>Check stock and review checkout</button>
@@ -92,7 +92,7 @@
 <h3>Ship to</h3>
 <p>{{ q.recipient }}<br>{{ q.phone }}<br>{{ q.address_line }}<br>{{ q.city }}{% if q.postal_code %} · {{ q.postal_code }}{% endif %}</p>
 <p>Payment: {{ q.method|title }}</p>
-<p>This demo payment completes the order without charging a card.</p>
+<p>Confirming records the order and payment method. No card will be charged.</p>
 <form method="post">{{ token('pay') }}<input type="hidden" name="reference" value="{{ q.ref }}">
 <button>Confirm {{ q.method }} payment · {{ q.total|money }}</button>
 </form>

@@ -299,7 +299,8 @@ def shop_options(data, args):
             GROUP BY d.product_id
         """)
         units = {row["product_id"]: row["units"] for row in sales}
-        items.sort(key=lambda p: (-units.get(p["product_id"], 0), p["sku"]))
+        items = [p for p in items if p["product_id"] in units]
+        items.sort(key=lambda p: (-units[p["product_id"]], p["sku"]))
 
     title = next((c["category_name"] for c in categories if c["category_id"] == data["cat"]), "The collection")
     if audience:

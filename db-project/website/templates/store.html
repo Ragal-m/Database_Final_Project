@@ -98,7 +98,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <input type="hidden" name="quantity" value="1">
 <button>Add to cart</button>
 </form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
-</article>{% else %}<p class="empty">No matching products. <a href="?p=shop">Clear filters</a>
+</article>{% else %}<p class="empty">{% if sort == 'best' %}No matching products have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort='newest') }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
 </p>{% endfor %}</section>
 {% elif page in ['signup','login','account'] %}
 <section class="panel narrow">

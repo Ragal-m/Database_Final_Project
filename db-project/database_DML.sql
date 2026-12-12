@@ -1,4 +1,4 @@
-USE unique_collection;
+USE scent_and_grain;
 START TRANSACTION;
 
 SET @account_hash = '$2b$12$Ov/BNxTGKp303hFuvhtuZeX6rF/HOrIXK27f8wjhKzhvRxI7ppB.K';

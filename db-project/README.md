@@ -12,18 +12,20 @@ A Flask and MySQL store for perfumes and leather goods. Prices are in Egyptian p
 
 Run these scripts in order, in the same MySQL connection:
 
-1. `database_DDL.sql` — creates `unique_collection`, all tables, constraints, triggers and stored procedures.
+1. `database_DDL.sql` — creates `scent_and_grain`, all tables, constraints, triggers and stored procedures.
 2. `database_DML.sql` — inserts the initial accounts, catalog, orders, supplier deliveries and cart data, then runs the five report queries.
 
-The DDL starts with `DROP DATABASE IF EXISTS unique_collection`, so running it **deletes any existing `unique_collection` database** and rebuilds it empty. Back up anything you want to keep first. Run `database_DML.sql` after it to load the initial data. The setup assumes the MySQL 8 defaults for InnoDB and utf8mb4.
+The DDL starts with `DROP DATABASE IF EXISTS scent_and_grain`, so running it **deletes any existing `scent_and_grain` database** and rebuilds it empty. Back up anything you want to keep first. Run `database_DML.sql` after it to load the initial data. The setup assumes the MySQL 8 defaults for InnoDB and utf8mb4.
 
 A fresh installation contains 13 tables, four paid orders and EGP 37,657.02 in payments. To verify:
 
 ```sql
-USE unique_collection;
+USE scent_and_grain;
 SHOW TABLES;
 SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 ```
+
+Best selling lists active products by total units in paid orders. A fresh setup shows four best sellers. Orders for hidden products remain in the admin sales report.
 
 ## 2. Configure and run the website
 
@@ -46,7 +48,7 @@ Set the database connection environment variables before starting the site:
 | `UC_DB_PORT` | `3306` | MySQL port |
 | `UC_DB_USER` | `root` | MySQL username |
 | `UC_DB_PASSWORD` | empty | MySQL password |
-| `UC_DB_NAME` | `unique_collection` | Database name |
+| `UC_DB_NAME` | `scent_and_grain` | Database name |
 | `UC_WEB_PORT` | `8080` | Local web port |
 | `UC_SECRET_KEY` | generated at startup | Set a stable random secret for deployment |
 

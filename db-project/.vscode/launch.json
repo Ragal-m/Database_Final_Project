@@ -14,7 +14,7 @@
         "UC_DB_PORT": "${input:dbPort}",
         "UC_DB_USER": "${input:dbUser}",
         "UC_DB_PASSWORD": "${input:dbPassword}",
-        "UC_DB_NAME": "unique_collection"
+        "UC_DB_NAME": "scent_and_grain"
       }
     }
   ],

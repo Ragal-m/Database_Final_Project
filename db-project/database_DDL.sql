@@ -1,6 +1,6 @@
-DROP DATABASE IF EXISTS unique_collection;
-CREATE DATABASE unique_collection;
-USE unique_collection;
+DROP DATABASE IF EXISTS scent_and_grain;
+CREATE DATABASE scent_and_grain;
+USE scent_and_grain;
 
 CREATE TABLE customer (
     customer_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

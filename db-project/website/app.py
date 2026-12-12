@@ -25,7 +25,7 @@ def db():
     if "connection" not in g:
         g.connection = pymysql.connect(host=os.getenv("UC_DB_HOST","127.0.0.1"),
             port=int(os.getenv("UC_DB_PORT","3306")), user=os.getenv("UC_DB_USER","root"),
-            password=os.getenv("UC_DB_PASSWORD",""), database=os.getenv("UC_DB_NAME","unique_collection"),
+            password=os.getenv("UC_DB_PASSWORD",""), database=os.getenv("UC_DB_NAME","scent_and_grain"),
             charset="utf8mb4", cursorclass=pymysql.cursors.DictCursor, autocommit=True, connect_timeout=4)
     return g.connection
 

@@ -18,9 +18,9 @@
 <section class="grid">{% for p in items %}{% set category=p.category_name|lower %}<article class="piece">
 {% set product_info=catalog_photos.get(p.sku) %}
 {% if product_info %}
-<a class="catalog-photo" href="{{ product_info.source }}" aria-label="Photo source for {{ p.product_name }}">
+<div class="catalog-photo">
 <img src="{{ url_for('static',filename='products/'+product_info.file) }}" alt="{{ p.product_name }}" loading="lazy">
-</a>
+</div>
 {% else %}<div class="still {{ 'rose' if 'women' in category else 'amber' if 'perfume' in category else 'tan' if 'card' in category else 'ink' }}" aria-hidden="true">
 <div class="object {{ 'bottle' if 'perfume' in category else 'holder' if 'card' in category else 'wallet' }}">
 <i>

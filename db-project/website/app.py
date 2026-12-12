@@ -247,6 +247,57 @@ def handle_action():
     write("CALL receive_delivery(%s)",(number(f.get("id")),))
     return visit("deliveries","Delivery received. Stock is up to date.")
 
+def shop_options(data, args):
+    categories = data["categories"]
+    perfumes = {c["category_id"] for c in categories if "perfume" in c["category_name"].lower()}
+    groups = {"Men": [], "Women": [], "Unisex": []}
+    for item in fetch("""
+        SELECT p.sku, p.product_name, c.category_name, p.category_id
+        FROM product p JOIN category c USING(category_id)
+        WHERE p.is_active = 1 AND c.category_name LIKE '%Perfume%'
+        ORDER BY p.product_name
+    """):
+        if "unisex" in item["product_name"].lower():
+            group = "Unisex"
+        elif "women" in item["category_name"].lower():
+            group = "Women"
+        else:
+            group = "Men"
+        groups[group].append(item)
+
+    audience = args.get("perfumes", "")
+    if audience not in (*groups, "all") or data["cat"]:
+        audience = ""
+    items = data["items"]
+    if audience:
+        skus = {p["sku"] for p in groups[audience]} if audience != "all" else None
+        items = [p for p in items if p["category_id"] in perfumes and
+                 (skus is None or p["sku"] in skus)]
+
+    sorts = {"newest": "Newest", "high": "Price: High to Low",
+             "low": "Price: Low to High", "best": "Best selling"}
+    sort = args.get("sort", "newest")
+    if sort not in sorts:
+        sort = "newest"
+    if sort in ("low", "high"):
+        items.sort(key=lambda p: p["current_price"], reverse=sort == "high")
+    elif sort == "best":
+        sales = fetch("""
+            SELECT d.product_id, SUM(d.quantity) AS units
+            FROM order_detail d JOIN payment pay USING(order_id)
+            GROUP BY d.product_id
+        """)
+        units = {row["product_id"]: row["units"] for row in sales}
+        items.sort(key=lambda p: (-units.get(p["product_id"], 0), p["sku"]))
+
+    title = next((c["category_name"] for c in categories if c["category_id"] == data["cat"]), "The collection")
+    if audience:
+        title = {"all": "All perfumes", "Men": "Men’s perfumes",
+                 "Women": "Women’s perfumes", "Unisex": "Unisex perfumes"}[audience]
+    data.update(items=items, groups=groups, perfume_ids=perfumes, audience=audience,
+                sort=sort, sorts=sorts, collection_title=title)
+
+
 def context(page):
     a=request.args
     data={}
@@ -271,6 +322,8 @@ def context(page):
             ORDER BY CASE WHEN %s THEN p.product_id END DESC, p.product_id
         """, (page=="shop", cat, cat, stock, stock, pattern, pattern, page=="shop"))
         data.update(q=q, cat=cat, stock=stock, items=items)
+        if page == "shop":
+            shop_options(data, a)
         if page == "inventory":
             pending = fetch("""
                 SELECT i.product_id, i.supplier_order_id, i.quantity_ordered

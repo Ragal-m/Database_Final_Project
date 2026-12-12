@@ -257,11 +257,29 @@ def context(page):
     if page in {"shop","inventory"}:
         q=a.get("q","").strip()
         cat=a.get("category",0,type=int)
-        low=int("low" in a)
-        data.update(q=q,cat=cat,low=low,items=fetch("""SELECT p.*,c.category_name,s.supplier_name FROM product p
-            JOIN category c USING(category_id) JOIN supplier s USING(supplier_id)
-            WHERE (%s=0 OR p.is_active=1) AND (%s=0 OR p.category_id=%s) AND (%s=0 OR stock_quantity<=reorder_level)
-            AND (product_name LIKE %s OR sku LIKE %s) ORDER BY CASE WHEN %s THEN p.product_id END DESC,p.product_id""",(page=="shop",cat,cat,low,"%"+q+"%","%"+q+"%",page=="shop")))
+        stock = a.get("stock", "low" if "low" in a else "all")
+        if stock not in ("all", "low", "none") or page == "shop":
+            stock = "all"
+        pattern = "%" + q + "%"
+        items = fetch("""
+            SELECT p.*, c.category_name, s.supplier_name
+            FROM product p JOIN category c USING(category_id) JOIN supplier s USING(supplier_id)
+            WHERE (%s=0 OR p.is_active=1) AND (%s=0 OR p.category_id=%s)
+              AND (%s <> 'low' OR p.stock_quantity <= p.reorder_level)
+              AND (%s <> 'none' OR p.stock_quantity = 0)
+              AND (p.product_name LIKE %s OR p.sku LIKE %s)
+            ORDER BY CASE WHEN %s THEN p.product_id END DESC, p.product_id
+        """, (page=="shop", cat, cat, stock, stock, pattern, pattern, page=="shop"))
+        data.update(q=q, cat=cat, stock=stock, items=items)
+        if page == "inventory":
+            pending = fetch("""
+                SELECT i.product_id, i.supplier_order_id, i.quantity_ordered
+                FROM supplier_order_item i JOIN supplier_order o USING(supplier_order_id)
+                WHERE o.received_at IS NULL ORDER BY i.supplier_order_id DESC
+            """)
+            data["pending"] = {}
+            for line in pending:
+                data["pending"].setdefault(line["product_id"], []).append(line)
     if page=="account":
         data["u"]=first("SELECT full_name,email FROM customer WHERE customer_id=%s",(session["uid"],))
     if page in {"cart","checkout"}:
@@ -291,7 +309,10 @@ def context(page):
             WHEN ends_at<=NOW() THEN 'Expired' ELSE 'Active' END status FROM promo_code ORDER BY code""")
     if page=="deliveries":
         sid=a.get("supplier",data["suppliers"][0]["supplier_id"] if data["suppliers"] else 0,type=int)
-        data.update(sid=sid,items=fetch("SELECT * FROM product WHERE supplier_id=%s ORDER BY product_name",(sid,)))
+        selected = a.get("product", 0, type=int)
+        data.update(sid=sid, selected=selected, items=fetch(
+            "SELECT * FROM product WHERE supplier_id=%s ORDER BY (product_id=%s) DESC, product_name",
+            (sid, selected)))
         data["orders"]=fetch("""SELECT o.*,s.supplier_name FROM supplier_order o JOIN supplier s USING(supplier_id)
             ORDER BY received_at IS NULL DESC,ordered_at DESC,supplier_order_id DESC""")
         for o in data["orders"]:

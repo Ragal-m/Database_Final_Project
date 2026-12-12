@@ -1,12 +1,16 @@
 {% extends "base.html" %}{% block content %}
 {% if page=='inventory' %}<h1>Product inventory</h1>
 <div class="filters">
+<nav class="pills" aria-label="Filter by stock">
+{% for value, label in [('all','All'), ('low','Low stock'), ('none','No stock')] %}
+<a href="{{ url_for('index', p='inventory', stock=value, q=q) }}"{% if stock==value %} class="on" aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
 <form class="search">
 <input type="hidden" name="p" value="inventory">
+<input type="hidden" name="stock" value="{{ stock }}">
 <input name="q" placeholder="Product name or SKU" aria-label="Search inventory" value="{{ q }}">
-<label>
-<input type="checkbox" name="low" {% if low %}checked{% endif %}> Low stock</label>
-<button>Filter</button>
+<button>Search</button>
 </form>
 <a class="buy" href="?p=product">Add product</a>
 </div>
@@ -19,9 +23,12 @@
 <div>
 <strong>{{ p.stock_quantity }} in stock</strong>
 <p>Reorder at {{ p.reorder_level }}</p>
+{% for line in pending.get(p.product_id, []) %}
+<p><a href="?p=deliveries&supplier={{ p.supplier_id }}#order-{{ line.supplier_order_id }}">Order #{{ line.supplier_order_id }}</a> · {{ line.quantity_ordered }} pending</p>
+{% endfor %}
 </div>
 <a href="?p=product&id={{ p.product_id }}">Edit</a>
-<a href="?p=deliveries&supplier={{ p.supplier_id }}">Reorder</a>
+<a href="?p=deliveries&supplier={{ p.supplier_id }}&product={{ p.product_id }}#place-order">Reorder</a>
 </section>{% else %}<p class="empty">No matching products.</p>{% endfor %}
 {% elif page=='product' %}<h1>{{ 'Edit product' if item else 'Add product' }}</h1>
 <section class="panel narrow">
@@ -40,20 +47,20 @@
 {% elif page=='deliveries' %}<h1>Supplier deliveries</h1>
 <div class="twocol">
 <section class="panel">
-<h2>Delivery log</h2>{% for o in orders %}<article class="entry">
+<h2>Delivery log</h2>{% for o in orders %}<article class="entry" id="order-{{ o.supplier_order_id }}">
 <h3>#{{ o.supplier_order_id }} · {{ o.supplier_name }}</h3>
 <p>{{ 'Received ' ~ o.received_at if o.received_at else 'Pending · placed ' ~ o.ordered_at }}</p>{{ table(o.lines) }}{% if not o.received_at %}<form method="post">{{ token('receive') }}<input type="hidden" name="id" value="{{ o.supplier_order_id }}">
 <button>Confirm arrival</button>
 </form>{% endif %}</article>{% else %}<p>No deliveries yet.</p>{% endfor %}</section>
 <aside class="panel">
-<h2>Place supplier order</h2>
+<h2 id="place-order">Place supplier order</h2>
 <form>
 <input type="hidden" name="p" value="deliveries">
 <label>Supplier<select name="supplier">{% for s in suppliers %}<option value="{{ s.supplier_id }}" {% if s.supplier_id==sid %}selected{% endif %}>{{ s.supplier_name }}</option>{% endfor %}</select>
 </label>
 <button>Show supplier products</button>
 </form>
-<form method="post">{{ token('supply') }}<input type="hidden" name="supplier" value="{{ sid }}">{% for p in items %}{{ field(p.product_name ~ ' · ' ~ p.stock_quantity ~ ' in stock','units[' ~ p.product_id ~ ']','','number',false) }}{% endfor %}<button>Place supplier order</button>
+<form method="post">{{ token('supply') }}<input type="hidden" name="supplier" value="{{ sid }}">{% for p in items %}{% if p.product_id == selected %}<strong>Selected product</strong>{% endif %}{{ field(p.product_name ~ ' · ' ~ p.stock_quantity ~ ' in stock','units[' ~ p.product_id ~ ']','','number',false) }}{% endfor %}<button>Place supplier order</button>
 </form>
 </aside>
 </div>

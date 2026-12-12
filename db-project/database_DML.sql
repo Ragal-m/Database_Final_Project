@@ -23,14 +23,14 @@ INSERT INTO promo_code (promo_code_id, code, discount_percent, starts_at, ends_a
 INSERT INTO product
     (product_id, category_id, supplier_id, sku, product_name, current_price, stock_quantity, reorder_level)
 VALUES
-    (1, 1, 1, 'UC-SWY-P', 'Stronger With You Parfum 100 mL', 4500.00, 2, 2),
-    (2, 2, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 3200.00, 0, 2),
-    (3, 3, 2, 'UC-CH-TH', 'Tommy Hilfiger Logo Leather Card Holder', 2500.00, 5, 2),
-    (4, 4, 2, 'UC-WT-LA', 'Lacoste Foldable Calfskin Wallet', 3650.00, 5, 2),
+    (1, 1, 1, 'UC-SWY-P', 'Stronger With You Parfum 100 mL', 4500.00, 5, 2),
+    (2, 2, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 3200.00, 5, 2),
+    (3, 3, 2, 'UC-CH-TH', 'Tommy Hilfiger Logo Leather Card Holder', 2500.00, 0, 2),
+    (4, 4, 2, 'UC-WT-LA', 'Lacoste Foldable Calfskin Wallet', 3650.00, 2, 2),
     (5, 4, 2, 'UC-WT-CK', 'Calvin Klein Saffiano Leather Slim Bifold Wallet', 3300.00, 5, 2),
     (6, 1, 1, 'UC-SWY-I', 'Stronger With You Intensely 100 mL', 4250.00, 5, 2),
     (7, 1, 1, 'UC-SWY-A', 'Stronger With You Absolutely 100 mL', 4100.00, 5, 2),
-    (8, 1, 1, 'UC-SWY-PW', 'Stronger With You Powerfully 100 mL', 4650.00, 5, 2),
+    (8, 1, 1, 'UC-SWY-PW', 'Stronger With You Powerfully 100 mL', 4650.00, 0, 2),
     (9, 3, 2, 'UC-CH-CK', 'Calvin Klein Emblem Logo Cardholder', 2650.00, 5, 2),
     (10, 3, 2, 'UC-CH-LV', 'Louis Vuitton Double Card Holder', 3200.00, 5, 2),
     (11, 4, 2, 'UC-WT-LV', 'Louis Vuitton Slender Wallet', 4200.00, 5, 2),
@@ -60,14 +60,14 @@ INSERT INTO supplier_order (supplier_order_id, supplier_id, admin_id, ordered_at
     (303, 2, 1, @today - INTERVAL 1 DAY);
 INSERT INTO supplier_order_item (supplier_order_id, product_id, quantity_ordered) VALUES
     (301, 3, 5), (301, 4, 3),
-    (302, 1, 6), (302, 2, 10),
+    (302, 1, 6), (302, 8, 10),
     (303, 5, 8);
 UPDATE supplier_order SET received_at = @today - INTERVAL 4 DAY
 WHERE supplier_order_id = 301 AND received_at IS NULL;
 
 INSERT INTO active_cart (cart_id, customer_id) VALUES (201, 4), (202, 2), (203, 3);
 INSERT INTO cart_item (cart_id, product_id, quantity) VALUES
-    (201, 1, 1), (201, 3, 1), (203, 2, 1);
+    (201, 1, 1), (201, 3, 1), (203, 8, 1);
 COMMIT;
 
 SELECT DATE(p.paid_at) AS sales_date, COUNT(*) AS paid_orders,

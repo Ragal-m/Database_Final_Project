@@ -67,7 +67,7 @@ The initial accounts on a fresh installation use the password `ScentGrain27!`.
 | Role | Email | Starting state |
 |---|---|---|
 | Customer | `mahelragal2@gmail.com` | Perfume and card holder in cart |
-| Customer | `salma@scentandgrain.local` | Cart contains one GUESS Seductive Red EDT 75 mL; zero units are in stock |
+| Customer | `salma@scentandgrain.local` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
 | Admin | `mhelragal2@gmail.com` | Inventory, deliveries, promos and reports |
 
 ## 4. Store features
@@ -104,4 +104,4 @@ The supplier directory uses public contact details from [D&D Perfumum](https://e
 
 The photo metadata identifies the original retailers and price sources. The brand names identify the products featured in the course project. The repository includes third-party photographs and makes no claim to ownership of them.
 
-To check how the store handles insufficient stock, sign in as Salma, open her cart and review the order. The store reports that GUESS Seductive Red is unavailable. Order 302 includes ten bottles of this perfume, so confirming that delivery makes it available again.
+To check how the store handles insufficient stock, sign in as Salma, open her cart and review the order. The store reports that Stronger With You Powerfully is unavailable. Order 302 includes ten bottles of this perfume, so confirming that delivery makes it available again.

@@ -2,7 +2,7 @@
 {% if page=='shop' %}
 <div class="shop-tools">
 <nav class="departments" aria-label="Shop categories">
-<a href="{{ url_for('index',p='shop',sort=sort,q=q) }}" {% if not cat and not audience %}aria-current="page"{% endif %}>All</a>
+<a href="{{ url_for('index',p='shop') }}" {% if not cat and not audience and not q and sort=='all' %}aria-current="page"{% endif %}>All</a>
 {% for key, department in departments.items() %}
 <details class="perfume-menu" name="departments">
 <summary {% if (key and cat==key) or (not key and (cat in perfume_ids or (not cat and audience))) %}class="selected"{% endif %}>{{ department }}</summary>
@@ -98,7 +98,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <input type="hidden" name="quantity" value="1">
 <button>Add to cart</button>
 </form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
-</article>{% else %}<p class="empty">{% if sort == 'best' %}No matching products have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort='newest') }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
+</article>{% else %}<p class="empty">{% if sort == 'best' %}No matching products have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort='all') }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
 </p>{% endfor %}</section>
 {% elif page in ['signup','login','account'] %}
 <section class="panel narrow">

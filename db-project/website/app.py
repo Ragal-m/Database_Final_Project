@@ -281,12 +281,14 @@ def shop_options(data, args):
         skus = {p["sku"] for group in choices for p in group}
         items = [p for p in items if p["sku"] in skus]
 
-    sorts = {"newest": "Newest", "high": "Price: High to Low",
+    sorts = {"all": "All products", "newest": "Newest", "high": "Price: High to Low",
              "low": "Price: Low to High", "best": "Best selling"}
-    sort = args.get("sort", "newest")
+    sort = args.get("sort", "all")
     if sort not in sorts:
-        sort = "newest"
-    if sort in ("low", "high"):
+        sort = "all"
+    if sort == "newest":
+        items = items[:4]
+    elif sort in ("low", "high"):
         items.sort(key=lambda p: p["current_price"], reverse=sort == "high")
     elif sort == "best":
         sales = fetch("""

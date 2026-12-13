@@ -25,7 +25,7 @@ SHOW TABLES;
 SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 ```
 
-Best selling lists active products by total units in paid orders. A fresh setup shows four best sellers. Orders for hidden products remain in the admin sales report.
+Newest shows up to four matching products in descending product ID order. All restores the full catalog. Best selling lists active products by total units in paid orders. A fresh setup shows four best sellers. Orders for hidden products remain in the admin sales report.
 
 ## 2. Configure and run the website
 

@@ -18,7 +18,8 @@ with Path(__file__).with_name("catalog_photos.json").open(encoding="utf-8") as c
     app.jinja_env.globals["catalog_photos"] = json.load(catalog_file)
 app.config.update(SECRET_KEY=os.environ.get("UC_SECRET_KEY") or secrets.token_hex(32),
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
-ADMIN = {"inventory", "product", "deliveries", "promos", "reports", "categories", "suppliers"}
+STAGES = ("Processing", "Shipped", "Delivered")
+ADMIN = {"fulfillment", "inventory", "product", "deliveries", "promos", "reports", "categories", "suppliers"}
 CUSTOMER = {"account", "orders", "cart", "checkout"}
 
 AUDIENCES = ("Men", "Women", "Unisex")
@@ -91,6 +92,9 @@ def handle_action():
             raise ValueError("Email or password is incorrect.")
         who(role,u[role+"_id"])
         session["display_name"]=u["full_name"]
+        target=request.args.get("next")
+        if target in (ADMIN if role=="admin" else CUSTOMER):
+            return visit(target)
         return visit("inventory" if role=="admin" else "shop")
     if action in {"profile","signup"}:
         name=f.get("full_name","").strip()
@@ -122,7 +126,7 @@ def handle_action():
         return visit("account","Password changed.")
     if action in {"add","set","remove","quote","pay"}:
         required("customer")
-    elif action in {"product","promo","supply","receive","category","supplier"}:
+    elif action in {"advance","product","promo","supply","receive","category","supplier"}:
         required("admin")
     else:
         abort(400)
@@ -169,9 +173,14 @@ def handle_action():
         code=f.get("code","").strip()
         rate=Decimal(0)
         if code:
-            promo=first("SELECT discount_percent FROM promo_code WHERE code=%s AND is_active=1 AND starts_at<=NOW() AND (ends_at IS NULL OR ends_at>NOW())",(code,))
+            promo=first("SELECT promo_code_id,discount_percent FROM promo_code WHERE code=%s AND is_active=1 AND starts_at<=NOW() AND (ends_at IS NULL OR ends_at>NOW())",(code,))
             if not promo:
                 raise ValueError("This promo code is unavailable.")
+            used=first("""SELECT COUNT(*) AS uses_so_far FROM customer_order o
+                JOIN payment p USING(order_id) WHERE customer_id=%s AND promo_code_id=%s""",
+                (uid,promo["promo_code_id"]))
+            if used["uses_so_far"]>=2:
+                raise ValueError("You have already used this promo code twice.")
             rate=promo["discount_percent"]
         discount=(sub*rate/100).quantize(Decimal(".01"),rounding=ROUND_HALF_UP)
         session["quote"]=dict(sub=str(sub),discount=str(discount),total=str(sub-discount),code=code,
@@ -188,6 +197,19 @@ def handle_action():
         oid=first("SELECT @uc_order AS id")["id"]
         session.pop("quote")
         return visit("orders",f"Order #{oid} is complete.")
+    if action=="advance":
+        oid=number(f.get("order_id"))
+        stage=f.get("stage")
+        if stage not in STAGES[:-1]:
+            raise ValueError("Choose a valid shipping step.")
+        next_stage=STAGES[STAGES.index(stage)+1]
+        with db().cursor() as cur:
+            cur.execute("""UPDATE customer_order o JOIN payment p USING(order_id)
+                SET o.fulfillment_status=%s WHERE o.order_id=%s AND o.fulfillment_status=%s""",
+                (next_stage,oid,stage))
+            if cur.rowcount!=1:
+                raise ValueError("Order status changed. Check the latest status before continuing.")
+        return visit("fulfillment",f"Order #{oid} is now {next_stage.lower()}.")
     if action=="product":
         pid=number(f.get("id"),0)
         product_name=f.get("name","").strip()
@@ -212,7 +234,16 @@ def handle_action():
         code=f.get("code","").strip()
         if not code or len(code)>40 or not re.fullmatch(r"\d{1,3}(\.\d{1,2})?",f.get("percent","")) or not 0<Decimal(f["percent"])<=100:
             raise ValueError("Enter a code and valid percentage.")
-        values=(code,f["percent"],f.get("starts"),f.get("ends") or None,int("active" in f))
+        try:
+            start=datetime.fromisoformat(f.get("starts",""))
+            end=datetime.fromisoformat(f["ends"]) if f.get("ends") else None
+            if start.tzinfo or start.year<1000 or (end and (end.tzinfo or end.year<1000)):
+                raise ValueError
+        except ValueError:
+            raise ValueError("Enter valid start and end dates.")
+        if end and end<=start:
+            raise ValueError("The end date must be after the start date.")
+        values=(code,f["percent"],start,end,int("active" in f))
         if pid:
             write("UPDATE promo_code SET code=%s,discount_percent=%s,starts_at=%s,ends_at=%s,is_active=%s WHERE promo_code_id=%s",values+(pid,))
         else:
@@ -281,24 +312,30 @@ def shop_options(data, args):
         skus = {p["sku"] for group in choices for p in group}
         items = [p for p in items if p["sku"] in skus]
 
-    sorts = {"all": "All products", "newest": "Newest", "high": "Price: High to Low",
-             "low": "Price: Low to High", "best": "Best selling"}
-    sort = args.get("sort", "all")
+    sorts = {"all":"Default", "newest":"Newest first", "high":"Price: High to Low",
+             "low":"Price: Low to High", "best":"Best selling"}
+    sort=args.get("sort","all")
     if sort not in sorts:
-        sort = "all"
-    if sort == "newest":
-        items = items[:4]
-    elif sort in ("low", "high"):
-        items.sort(key=lambda p: p["current_price"], reverse=sort == "high")
-    elif sort == "best":
-        sales = fetch("""
-            SELECT d.product_id, SUM(d.quantity) AS units
-            FROM order_detail d JOIN payment pay USING(order_id)
-            GROUP BY d.product_id
-        """)
-        units = {row["product_id"]: row["units"] for row in sales}
-        items = [p for p in items if p["product_id"] in units]
-        items.sort(key=lambda p: (-units[p["product_id"]], p["sku"]))
+        sort="all"
+    view=args.get("view","all")
+    if view not in ("new","sold"):
+        view="all"
+    if view=="new":
+        items=items[:4]
+    units={}
+    if sort=="best" or view=="sold":
+        sales=fetch("""SELECT d.product_id, SUM(d.quantity) AS units
+            FROM order_detail d JOIN payment pay USING(order_id) GROUP BY d.product_id""")
+        units={row["product_id"]:row["units"] for row in sales}
+        if view=="sold":
+            items=[p for p in items if p["product_id"] in units]
+    if sort in ("low","high"):
+        items.sort(key=lambda p:p["current_price"],reverse=sort=="high")
+    elif sort=="best" or (view=="sold" and sort=="all"):
+        items.sort(key=lambda p:(-units.get(p["product_id"],0),p["sku"]))
+    elif sort=="all" and view=="all":
+        items.sort(key=lambda p:p["product_name"].casefold())
+    data["view"]=view
 
     title = next((c["category_name"] for c in categories if c["category_id"] == data["cat"]), "The collection")
     if audience:
@@ -351,9 +388,18 @@ def context(page):
     if page in {"cart","checkout"}:
         data["items"]=cart()
         data["subtotal"]=sum(p["line_total"] for p in data["items"])
-    if page=="orders":
-        orders=fetch("""SELECT o.*,pc.code,p.amount_paid,p.method FROM customer_order o JOIN payment p USING(order_id)
-            LEFT JOIN promo_code pc USING(promo_code_id) WHERE customer_id=%s ORDER BY ordered_at DESC,o.order_id DESC""",(session["uid"],))
+    if page in {"orders","fulfillment"}:
+        status=a.get("status","")
+        if status not in STAGES:
+            status=""
+        if page=="orders":
+            condition,args="o.customer_id=%s",(session["uid"],)
+        else:
+            condition,args="(%s='' OR o.fulfillment_status=%s)",(status,status)
+            data.update(stages=STAGES,status=status)
+        orders=fetch(f"""SELECT o.*,pc.code,p.amount_paid,p.method FROM customer_order o JOIN payment p USING(order_id)
+            LEFT JOIN promo_code pc ON pc.promo_code_id=o.promo_code_id WHERE {condition}
+            ORDER BY ordered_at DESC,o.order_id DESC""",args)
         for o in orders:
             o["lines"]=fetch("""SELECT product_name,quantity,unit_price_paid unit_price_egp,quantity*unit_price_paid line_total_egp
                 FROM order_detail JOIN product USING(product_id) WHERE order_id=%s""",(o["order_id"],))
@@ -398,6 +444,8 @@ def error_message(exc):
     if isinstance(exc,ValueError):
         return str(exc)
     code=exc.args[0]
+    if code==1644 and "Paid amount differs" in str(exc):
+        return "A price changed. Please review your cart again."
     if code==1644:
         return exc.args[1]
     return {1062:"That email, SKU or code is already in use.",1213:"Concurrent change. Please retry.",
@@ -409,6 +457,8 @@ def error_message(exc):
 def index():
     session.setdefault("csrf",secrets.token_hex(32))
     page=request.args.get("p","shop")
+    if page in ADMIN | CUSTOMER and not session.get("role") and request.method=="GET":
+        return redirect(url_for("index",p="login",next=page))
     if page in ADMIN:
         required("admin")
     elif page in CUSTOMER:
@@ -422,6 +472,8 @@ def index():
         except (ValueError,pymysql.MySQLError) as exc:
             if "connection" in g:
                 g.connection.rollback()
+            if request.form.get("action")=="pay":
+                session.pop("quote",None)
             error=error_message(exc)
     try:
         data=context(page)

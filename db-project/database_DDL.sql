@@ -39,7 +39,7 @@ CREATE TABLE product (
     supplier_id INT UNSIGNED NOT NULL,
     sku VARCHAR(60) NOT NULL UNIQUE CHECK (TRIM(sku) <> ''),
     product_name VARCHAR(160) NOT NULL CHECK (TRIM(product_name) <> ''),
-    audience VARCHAR(10) NOT NULL CHECK (BINARY audience IN ('Men','Women','Unisex')),
+    audience VARCHAR(10) NOT NULL CHECK (CAST(audience AS BINARY) IN ('Men','Women','Unisex')),
     description TEXT CHECK (description IS NULL OR (TRIM(description) <> '' AND CHAR_LENGTH(description) <= 2000)),
     current_price DECIMAL(12,2) NOT NULL CHECK (current_price > 0),
     stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
@@ -73,6 +73,7 @@ CREATE TABLE customer_order (
     shipping_postal_code VARCHAR(20),
     ordered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     discount_amount DECIMAL(18,2) NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
+    fulfillment_status VARCHAR(12) NOT NULL DEFAULT 'Processing' CHECK (CAST(fulfillment_status AS BINARY) IN ('Processing','Shipped','Delivered')),
     CHECK (promo_code_id IS NOT NULL OR discount_amount = 0),
     FOREIGN KEY (customer_id) REFERENCES customer(customer_id),
     FOREIGN KEY (promo_code_id) REFERENCES promo_code(promo_code_id)
@@ -114,6 +115,19 @@ CREATE TABLE supplier_order_item (
 );
 
 DELIMITER $$
+CREATE TRIGGER customer_promo_limit BEFORE INSERT ON customer_order FOR EACH ROW
+BEGIN
+    DECLARE uses_so_far INT DEFAULT 0;
+    IF NEW.promo_code_id IS NOT NULL THEN
+        SELECT COUNT(*) INTO uses_so_far
+          FROM customer_order o JOIN payment p USING(order_id)
+         WHERE o.customer_id=NEW.customer_id AND o.promo_code_id=NEW.promo_code_id;
+        IF uses_so_far >= 2 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'You have already used this promo code twice.';
+        END IF;
+    END IF;
+END$$
+
 
 CREATE PROCEDURE validate_supply_line(IN p_order INT UNSIGNED, IN p_product INT UNSIGNED)
 BEGIN

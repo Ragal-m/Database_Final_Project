@@ -1,5 +1,26 @@
 {% extends "base.html" %}{% block content %}
-{% if page=='inventory' %}<h1>Product inventory</h1>
+{% if page=='fulfillment' %}
+<h1>Customer orders</h1>
+<nav class="pills" aria-label="Shipping status">
+{% for stage in ['']+stages|list %}
+<a href="{{ url_for('index',p='fulfillment',status=stage) }}" {% if status==stage %}class="on" aria-current="page"{% endif %}>{{ stage or 'All' }}</a>
+{% endfor %}</nav>
+{% for o in orders %}
+<section class="panel shipment">
+<div class="split"><h2>Order #{{ o.order_id }}</h2><strong>{{ o.fulfillment_status }}</strong></div>
+<p>{{ o.ordered_at }} · {{ o.method|title }} · {{ o.amount_paid|money }} paid</p>
+<div class="dispatch"><div><small>Ship to</small>
+<h3>{{ o.shipping_recipient }}</h3>
+<p>{{ o.shipping_address_line }}<br>{{ o.shipping_city }} {{ o.shipping_postal_code or '' }}<br>{{ o.shipping_phone }}</p>
+{% if o.fulfillment_status!='Delivered' %}
+<form method="post">{{ token('advance') }}
+<input type="hidden" name="order_id" value="{{ o.order_id }}">
+<input type="hidden" name="stage" value="{{ o.fulfillment_status }}">
+<button>Mark as {{ 'shipped' if o.fulfillment_status=='Processing' else 'delivered' }}</button>
+</form>{% endif %}</div>
+{{ table(o.lines) }}</div></section>
+{% else %}<p class="empty">No orders at this stage.</p>{% endfor %}
+{% elif page=='inventory' %}<h1>Product inventory</h1>
 <div class="filters">
 <nav class="pills" aria-label="Filter by stock">
 {% for value, label in [('all','All'), ('low','Low stock'), ('none','No stock')] %}
@@ -68,7 +89,7 @@
 </form>
 </aside>
 </div>
-{% elif page=='promos' %}<h1>Promo codes</h1>
+{% elif page=='promos' %}<h1>Promo codes</h1><p>Each customer can use each code on up to two paid orders.</p>
 <div class="twocol">
 <section class="panel">
 <h2>Discounts</h2>{% for r in promos %}<div class="row">

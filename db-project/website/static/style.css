@@ -376,3 +376,10 @@ main:has(.shop-tools) { padding-top:0 }
 .catalog-photo img:is([src$="sg-w-th.png"],[src$="uc-ch-ck.webp"],[src$="uc-wt-ck.webp"],[src$="uc-ch-th.webp"],[src$="uc-wt-la.webp"]){padding:31px 12%}
 .catalog-photo img[src$="sg-w-ea.jpg"]{transform:scale(1.5)}
 .catalog-photo img[src$="sg-w-eaw1.jpg"]{transform:scale(1.35)}
+
+.shop-options{display:flex;gap:1rem;flex-wrap:wrap}
+.shipment{margin-top:1.25rem;overflow-wrap:anywhere}
+.shipment h2,.shipment h3{margin:0}
+.dispatch{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:2rem;align-items:start}
+.collection-heading,.pills,.mast{flex-wrap:wrap}
+@media(max-width:760px){.dispatch{grid-template-columns:1fr}.shop-options{width:100%}.shop-options label{justify-content:space-between;width:100%}}

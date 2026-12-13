@@ -2,7 +2,7 @@
 {% if page=='shop' %}
 <div class="shop-tools">
 <nav class="departments" aria-label="Shop categories">
-<a href="{{ url_for('index',p='shop') }}" {% if not cat and not audience and not q and sort=='all' %}aria-current="page"{% endif %}>All</a>
+<a href="{{ url_for('index',p='shop') }}" {% if not cat and not audience and not q and sort=='all' and view=='all' %}aria-current="page"{% endif %}>All</a>
 {% for key, department in departments.items() %}
 <details class="perfume-menu" name="departments">
 <summary {% if (key and cat==key) or (not key and (cat in perfume_ids or (not cat and audience))) %}class="selected"{% endif %}>{{ department }}</summary>
@@ -27,6 +27,7 @@
 </nav>
 <form class="catalog-search" id="shop-filter" method="get">
 <input type="hidden" name="p" value="shop">
+
 {% if cat %}<input type="hidden" name="category" value="{{ cat }}">{% endif %}
 {% if audience %}<input type="hidden" name="{{ 'audience' if cat else 'perfumes' }}" value="{{ audience }}">{% endif %}
 <input type="search" aria-label="Search products" name="q" value="{{ q }}" placeholder="Search products">
@@ -36,12 +37,17 @@
 <header class="collection-heading">
 <div><h1>{{ collection_title }}</h1>
 <small>{{ items|length }} {{ 'product' if items|length==1 else 'products' }}</small>
-{% if q %}<a class="clear-query" href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,sort=sort) }}">Clear search ×</a>{% endif %}
+{% if q %}<a class="clear-query" href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,sort=sort,view=view) }}">Clear search ×</a>{% endif %}
 </div>
+<div class="shop-options">
+<label>Show
+<select form="shop-filter" name="view" onchange="this.form.requestSubmit()">
+{% for key,label in [('all','All products'),('new','Newest 4'),('sold','Sold products')] %}<option value="{{ key }}" {% if view==key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select></label>
 <label>Sort by
 <select form="shop-filter" name="sort" onchange="this.form.requestSubmit()">
 {% for value, text in sorts.items() %}<option value="{{ value }}" {% if value==sort %}selected{% endif %}>{{ text }}</option>{% endfor %}
-</select></label>
+</select></label></div>
 </header>
 <script>
 for (const menu of document.querySelectorAll('.perfume-menu')) {
@@ -98,7 +104,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <input type="hidden" name="quantity" value="1">
 <button>Add to cart</button>
 </form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
-</article>{% else %}<p class="empty">{% if sort == 'best' %}No matching products have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort='all') }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
+</article>{% else %}<p class="empty">{% if view == 'sold' %}No matching products have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort='all') }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
 </p>{% endfor %}</section>
 {% elif page in ['signup','login','account'] %}
 <section class="panel narrow">
@@ -106,7 +112,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <form method="post">{{ token('profile' if page=='account' else page) }}
 {% if page=='login' %}<label>Account type<select name="role">
 <option value="customer">Customer</option>
-<option value="admin">Admin</option>
+<option value="admin" {% if request.args.get('next')=='fulfillment' %}selected{% endif %}>Admin</option>
 </select>
 </label>{% else %}{{ field('Full name','full_name',u.full_name if u else '') }}{% endif %}
 {{ field('Email','email',u.email if u else '','email') }}{% if page!='account' %}{{ field('Password','password','','password') }}{% endif %}
@@ -164,5 +170,5 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <h2>Order #{{ o.order_id }}</h2>
 <strong>{{ o.amount_paid|money }} paid</strong>
 </div>
-<p>{{ o.ordered_at }}{% if o.code %} · {{ o.code }} saved {{ o.discount_amount|money }}{% endif %}</p>{% if o.shipping_address_line %}<p>Ship to: {{ o.shipping_recipient }}, {{ o.shipping_address_line }}, {{ o.shipping_city }} · {{ o.shipping_phone }}</p>{% else %}<p>Shipping address was not recorded for this older order.</p>{% endif %}<p>Payment: {{ o.method|title }}</p>{{ table(o.lines) }}</section>{% else %}<p class="empty">Your completed orders will appear here.</p>{% endfor %}{% endif %}
+<p>Status: <strong>{{ o.fulfillment_status }}</strong></p><p>{{ o.ordered_at }}{% if o.code %} · {{ o.code }} saved {{ o.discount_amount|money }}{% endif %}</p>{% if o.shipping_address_line %}<p>Ship to: {{ o.shipping_recipient }}, {{ o.shipping_address_line }}, {{ o.shipping_city }} · {{ o.shipping_phone }}</p>{% else %}<p>Shipping address was not recorded for this older order.</p>{% endif %}<p>Payment: {{ o.method|title }}</p>{{ table(o.lines) }}</section>{% else %}<p class="empty">Your completed orders will appear here.</p>{% endfor %}{% endif %}
 {% endblock %}

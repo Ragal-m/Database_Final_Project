@@ -25,8 +25,8 @@
 <a href="?p=shop" class="brand">Scent <em>&amp; Grain</em>
 </a>
 <nav>
-{% set role=session.get('role') %}{% set links=['shop']+(['inventory','deliveries','promos','reports'] if role=='admin' else ['cart','orders','account'] if role=='customer' else ['login']) %}
-{% if role=='admin' %}{% set links=links+['categories','suppliers'] %}{% endif %}{% for k in links %}<a href="?p={{ k }}" {% if k==page %}aria-current="page"{% endif %}>{{ 'Sign in' if k=='login' else k|capitalize }}</a>{% endfor %}
+{% set role=session.get('role') %}{% set links=['shop']+(['inventory','fulfillment','deliveries','promos','reports'] if role=='admin' else ['cart','orders','account'] if role=='customer' else ['login']) %}
+{% if role=='admin' %}{% set links=links+['categories','suppliers'] %}{% endif %}{% for k in links %}<a href="?p={{ k }}" {% if k==page %}aria-current="page"{% endif %}>{{ 'Sign in' if k=='login' else 'Orders' if k=='fulfillment' else k|capitalize }}</a>{% endfor %}
 {% if role=='admin' %}<small>{{ session.display_name }}</small>{% endif %}{% if role %}<form method="post">{{ token('logout') }}<button>Sign out</button>
 </form>{% endif %}</nav>
 </header>

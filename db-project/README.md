@@ -25,7 +25,7 @@ SHOW TABLES;
 SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 ```
 
-Newest shows up to four matching products in descending product ID order. All restores the full catalog. Best selling lists active products by total units in paid orders. A fresh setup shows four best sellers. Orders for hidden products remain in the admin sales report.
+Use Show to select all matches, the four newest additions or only products with paid sales. Sort by changes the order without removing products. Shop all clears the view filter for that department.
 
 ## 2. Configure and run the website
 
@@ -64,20 +64,23 @@ Open `http://127.0.0.1:8080`. Stop the server with Ctrl+C. Do not commit real pa
 
 ## 3. Initial accounts
 
+These addresses use the reserved example.com domain for local sign-in. They do not receive messages. Use fresh credentials before exposing any installation to others.
+
 The initial accounts on a fresh installation use the password `ScentGrain27!`.
 
 | Role | Email | Starting state |
 |---|---|---|
-| Customer | `mahelragal2@gmail.com` | Perfume and card holder in cart |
-| Customer | `mona@hotmail.com` | Mona Adel |
-| Customer | `karim@yahoo.com` | Karim Ali |
-| Customer | `salma@gmail.com` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
-| Admin | `mhelragal2@gmail.com` | Inventory, deliveries, promos and reports |
+| Customer | `customer@example.com` | Perfume and card holder in cart |
+| Customer | `mona@example.com` | Mona Adel |
+| Customer | `karim@example.com` | Karim Ali |
+| Customer | `salma@example.com` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
+| Admin | `admin@example.com` | Inventory, deliveries, promos and reports |
 
 ## 4. Store features
 
-- **Admin:** create/edit products, search inventory, inspect low stock, place and receive supplier orders, manage promo codes/categories/suppliers, and view the five reports.
+- **Admin:** create/edit products, search inventory, inspect low stock, place and receive supplier orders, review paid orders and shipping addresses under Orders, advance shipments from Processing to Shipped to Delivered, manage promo codes/categories/suppliers, and view the five reports.
 - **Customer:** register/sign in, edit profile, change password, search/browse products, manage cart quantities, check out with a shipping address and card or cash, apply a promo, and view order history.
+- **Promotions:** Each customer can use a code on two paid orders. Other customers have independent allowances. The quote checks prior payments and MySQL checks again during checkout.
 - **Checkout:** the website checks current price and stock before showing the quote. The database checkout procedure rechecks stock under locks, records order lines and the payment, decrements inventory, clears the cart and commits as one transaction. A failed checkout rolls back.
 - **Supplier receipt:** receiving a pending supplier order fires a trigger that adds received quantities to product stock. Repeated receipt is blocked by the procedure/trigger rules.
 

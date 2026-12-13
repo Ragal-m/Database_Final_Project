@@ -21,6 +21,8 @@ app.config.update(SECRET_KEY=os.environ.get("UC_SECRET_KEY") or secrets.token_he
 ADMIN = {"inventory", "product", "deliveries", "promos", "reports", "categories", "suppliers"}
 CUSTOMER = {"account", "orders", "cart", "checkout"}
 
+AUDIENCES = ("Men", "Women", "Unisex")
+
 def db():
     if "connection" not in g:
         g.connection = pymysql.connect(host=os.getenv("UC_DB_HOST","127.0.0.1"),
@@ -193,14 +195,17 @@ def handle_action():
         description=f.get("description","").strip()
         if not product_name or len(product_name)>160 or not sku or len(sku)>60 or len(description)>2000 or not re.fullmatch(r"\d{1,10}(\.\d{1,2})?",f.get("price","")) or Decimal(f.get("price","0")) <= 0:
             raise ValueError("Enter a product name (max 160), SKU (max 60), description (max 2,000) and valid price.")
-        values=(product_name,sku,(description or None),number(f.get("category")),number(f.get("supplier")),
+        audience=f.get("audience")
+        if audience not in AUDIENCES:
+            raise ValueError("Choose Men, Women or Unisex.")
+        values=(product_name,sku,audience,(description or None),number(f.get("category")),number(f.get("supplier")),
                 f["price"],number(f.get("level"),0),int("active" in f))
         if pid:
-            write("""UPDATE product SET product_name=%s,sku=%s,description=%s,category_id=%s,supplier_id=%s,
+            write("""UPDATE product SET product_name=%s,sku=%s,audience=%s,description=%s,category_id=%s,supplier_id=%s,
                 current_price=%s,reorder_level=%s,is_active=%s WHERE product_id=%s""",values+(pid,))
         else:
-            write("""INSERT INTO product(product_name,sku,description,category_id,supplier_id,current_price,
-                reorder_level,is_active,stock_quantity) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",values+(number(f.get("stock"),0),))
+            write("""INSERT INTO product(product_name,sku,audience,description,category_id,supplier_id,current_price,
+                reorder_level,is_active,stock_quantity) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",values+(number(f.get("stock"),0),))
         return visit("inventory","Product saved.")
     if action=="promo":
         pid=number(f.get("id"),0)
@@ -254,29 +259,20 @@ def shop_options(data, args):
     for c in categories:
         if c["category_name"].lower() in ("card holders", "wallets"):
             departments[c["category_id"]] = c["category_name"]
-    menus = {key: {"Men": [], "Women": [], "Unisex": []} for key in departments}
+    menus = {key: {group: [] for group in AUDIENCES} for key in departments}
     for item in fetch("""
-        SELECT p.sku, p.product_name, c.category_name, p.category_id
-        FROM product p JOIN category c USING(category_id)
+        SELECT p.sku, p.product_name, p.audience, p.category_id
+        FROM product p
         WHERE p.is_active = 1 ORDER BY p.product_name
     """):
         key = 0 if item["category_id"] in perfumes else item["category_id"]
         if key not in menus:
             continue
-        name = item["product_name"].lower()
-        if "unisex" in name:
-            group = "Unisex"
-        elif "women" in name or "women" in item["category_name"].lower():
-            group = "Women"
-        elif key == 0 or "men's" in name or item["sku"] in {"UC-CH-TH", "UC-CH-CK", "UC-WT-LA", "UC-WT-TH"}:
-            group = "Men"
-        else:
-            group = "Unisex"
-        menus[key][group].append(item)
+        menus[key][item["audience"]].append(item)
 
     cat = data["cat"]
     audience = args.get("audience" if cat else "perfumes", "")
-    if cat not in menus or audience not in ("Men", "Women", "Unisex", "all"):
+    if cat not in menus or audience not in (*AUDIENCES, "all"):
         audience = ""
     items = data["items"]
     if audience:
@@ -313,6 +309,8 @@ def shop_options(data, args):
 def context(page):
     a=request.args
     data={}
+    if page=="product":
+        data["audiences"]=AUDIENCES
     if page in {"shop","product"}:
         data["categories"]=fetch("SELECT * FROM category ORDER BY category_id")
     if page in {"deliveries","product"}:
@@ -323,14 +321,15 @@ def context(page):
         stock = a.get("stock", "low" if "low" in a else "all")
         if stock not in ("all", "low", "none") or page == "shop":
             stock = "all"
-        pattern = "%" + q + "%"
+        literal = q.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        pattern = "%" + literal + "%"
         items = fetch("""
             SELECT p.*, c.category_name, s.supplier_name
             FROM product p JOIN category c USING(category_id) JOIN supplier s USING(supplier_id)
             WHERE (%s=0 OR p.is_active=1) AND (%s=0 OR p.category_id=%s)
               AND (%s <> 'low' OR p.stock_quantity <= p.reorder_level)
               AND (%s <> 'none' OR p.stock_quantity = 0)
-              AND (p.product_name LIKE %s OR p.sku LIKE %s)
+              AND (p.product_name LIKE %s ESCAPE '!' OR p.sku LIKE %s ESCAPE '!')
             ORDER BY CASE WHEN %s THEN p.product_id END DESC, p.product_id
         """, (page=="shop", cat, cat, stock, stock, pattern, pattern, page=="shop"))
         data.update(q=q, cat=cat, stock=stock, items=items)

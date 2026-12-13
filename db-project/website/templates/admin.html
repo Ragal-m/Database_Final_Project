@@ -36,6 +36,10 @@
 {{ field('Product name','name',item.product_name) }}{{ field('SKU','sku',item.sku) }}{{ field('Description','description',item.description or '','text',false) }}
 <label>Category<select name="category">{% for c in categories %}<option value="{{ c.category_id }}" {% if c.category_id==item.category_id %}selected{% endif %}>{{ c.category_name }}</option>{% endfor %}</select>
 </label>
+<label>Audience<select name="audience" required>
+<option value="" disabled {% if not item %}selected{% endif %}>Choose an audience</option>
+{% for group in audiences %}<option value="{{ group }}" {% if item.audience==group %}selected{% endif %}>{{ group }}</option>{% endfor %}
+</select></label>
 <label>Supplier<select name="supplier">{% for s in suppliers %}<option value="{{ s.supplier_id }}" {% if s.supplier_id==item.supplier_id %}selected{% endif %}>{{ s.supplier_name }}</option>{% endfor %}</select>
 </label>
 {{ field('Price (EGP)','price',item.current_price,'number') }}{% if not item %}{{ field('Opening stock','stock',0,'number') }}{% endif %}{{ field('Reorder level','level',item.reorder_level or 0,'number') }}

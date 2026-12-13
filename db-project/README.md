@@ -68,7 +68,7 @@ The initial accounts on a fresh installation use the password `ScentGrain27!`.
 
 | Role | Email | Starting state |
 |---|---|---|
-| Customer | `mahelragal2@gmail.com` | Perfume and card holder in cart |
+| Customer | `customer@scentandgrain.local` | Perfume and card holder in cart |
 | Customer | `salma@scentandgrain.local` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
 | Admin | `mhelragal2@gmail.com` | Inventory, deliveries, promos and reports |
 
@@ -100,9 +100,11 @@ Phone numbers accept an optional leading `+`, digits, spaces, parentheses and hy
 
 ## Branded catalog
 
-The catalog has 18 products. MySQL stores each product's SKU, price, stock and supplier. Flask uses the SKU to look up its photo filename in `website/catalog_photos.json`. The browser loads the image file from `website/static/products/`. Keeping the photos as static files lets the browser cache them and keeps image downloads separate from checkout queries. Products without a matching photo use a category illustration. When a SKU changes, its photo mapping needs to be updated too.
+The catalog has 18 products. MySQL stores each product's SKU, audience, price, stock and supplier. Flask uses the SKU to look up its photo filename in `website/catalog_photos.json`. The browser loads the image file from `website/static/products/`. Keeping the photos as static files lets the browser cache them and keeps image downloads separate from checkout queries. Products without a matching photo use a category illustration. When a SKU changes, its photo mapping needs to be updated too.
 
-The supplier directory uses public contact details from [D&D Perfumum](https://eg-ddperfumum.com/contact-us/) and [Crafted Galleria](https://craftedgalleria.com/pages/contact). The purchasing records are classroom exercises.
+Select Men, Women or Unisex when creating or editing a product. The shop uses the stored audience to group products. Shop and inventory searches treat %, _ and ! as literal characters.
+
+Orchid Quay Fragrances and Cedar Loom Leather are fictional suppliers. Their contact addresses are non-deliverable and their orders are classroom examples.
 
 The brand names identify the products featured in the course project. The repository includes third-party photographs and makes no claim to ownership of them.
 

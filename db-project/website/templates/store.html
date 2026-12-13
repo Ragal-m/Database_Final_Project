@@ -89,7 +89,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 </div>
 </div>
 {% endif %}<div class="details">
-<small>{{ 'Unisex Perfumes' if 'unisex' in p.product_name|lower else p.category_name }}</small>
+<small>{% if p.category_id in perfume_ids %}{{ {'Men': "Men's", 'Women': "Women's", 'Unisex': 'Unisex'}[p.audience] }} Perfumes{% else %}{{ p.category_name }}{% endif %}</small>
 <h2>{{ p.product_name }}</h2>{% if p.description %}<p>{{ p.description }}</p>{% endif %}<div class="split">
 <strong>{{ p.current_price|money }}</strong>
 <small>{{ 'In stock' if p.stock_quantity else 'Sold out' }}</small>

@@ -11,7 +11,7 @@ INSERT INTO customer (customer_id, full_name, email, password_hash) VALUES
 INSERT INTO admin (admin_id, full_name, email, password_hash) VALUES
     (1, 'Mahmoud Elragal', 'mhelragal2@gmail.com', @account_hash);
 INSERT INTO category (category_id, category_name) VALUES
-    (1, 'Men''s Perfumes'), (2, 'Women''s Perfumes'), (3, 'Card Holders'), (4, 'Wallets');
+    (1, 'Perfumes'), (3, 'Card Holders'), (4, 'Wallets');
 INSERT INTO supplier (supplier_id, supplier_name, contact_email, contact_phone) VALUES
     (1, 'Orchid Quay Fragrances', NULL, NULL),
     (2, 'Cedar Loom Leather', NULL, NULL);
@@ -24,7 +24,7 @@ INSERT INTO product
     (product_id, category_id, supplier_id, sku, product_name, audience, current_price, stock_quantity, reorder_level)
 VALUES
     (1, 1, 1, 'UC-SWY-P', 'Stronger With You Parfum 100 mL', 'Men', 4500.00, 5, 2),
-    (2, 2, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 'Women', 3200.00, 5, 2),
+    (2, 1, 1, 'SG-GUESS-RED', 'GUESS Seductive Red EDT 75 mL', 'Women', 3200.00, 5, 2),
     (3, 3, 2, 'UC-CH-TH', 'Tommy Hilfiger Logo Leather Card Holder', 'Men', 2500.00, 0, 2),
     (4, 4, 2, 'UC-WT-LA', 'Lacoste Foldable Calfskin Wallet', 'Men', 3650.00, 2, 2),
     (5, 4, 2, 'UC-WT-CK', 'Calvin Klein Saffiano Leather Slim Bifold Wallet', 'Unisex', 3300.00, 5, 2),
@@ -35,8 +35,8 @@ VALUES
     (10, 3, 2, 'UC-CH-LV', 'Louis Vuitton Double Card Holder', 'Unisex', 3200.00, 5, 2),
     (11, 4, 2, 'UC-WT-LV', 'Louis Vuitton Slender Wallet', 'Unisex', 4200.00, 5, 2),
     (12, 4, 2, 'UC-WT-TH', 'Tommy Hilfiger Leather Card & Coin Wallet', 'Men', 3500.00, 5, 2),
-    (13, 2, 1, 'SG-SWY-AMBER', 'Emporio Armani Stronger With You Amber 100 mL (Unisex)', 'Unisex', 4950.00, 5, 2),
-    (14, 2, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 'Women', 4700.00, 5, 2),
+    (13, 1, 1, 'SG-SWY-AMBER', 'Emporio Armani Stronger With You Amber 100 mL (Unisex)', 'Unisex', 4950.00, 5, 2),
+    (14, 1, 1, 'SG-LVEB', 'Lancôme La Vie Est Belle Eau de Parfum 100 mL', 'Women', 4700.00, 5, 2),
     (15, 3, 2, 'SG-W-CK', 'Calvin Klein Women''s Monogram Card Holder', 'Women', 2750.00, 5, 2),
     (16, 3, 2, 'SG-W-TH', 'Tommy Hilfiger Women''s Signature Card Holder', 'Women', 2850.00, 5, 2),
     (17, 4, 2, 'SG-W-EA', 'Emporio Armani Women''s Black Leather Wallet', 'Women', 4350.00, 5, 2),

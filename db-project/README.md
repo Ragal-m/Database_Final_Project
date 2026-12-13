@@ -104,7 +104,7 @@ Phone numbers accept an optional leading `+`, digits, spaces, parentheses and hy
 
 The catalog has 18 products. MySQL stores each product's SKU, audience, price, stock and supplier. Flask uses the SKU to look up its photo filename in `website/catalog_photos.json`. The browser loads the image file from `website/static/products/`. Keeping the photos as static files lets the browser cache them and keeps image downloads separate from checkout queries. Products without a matching photo use a category illustration. When a SKU changes, its photo mapping needs to be updated too.
 
-Select Men, Women or Unisex when creating or editing a product. The shop uses the stored audience to group products. Shop and inventory searches treat %, _ and ! as literal characters.
+All fragrances share one Perfumes category. Select Men, Women or Unisex when creating or editing a product. The shop uses the stored audience to group products. Shop and inventory searches treat %, _ and ! as literal characters.
 
 Orchid Quay Fragrances and Cedar Loom Leather are fictional suppliers. Their contact fields are empty and their orders are classroom examples.
 

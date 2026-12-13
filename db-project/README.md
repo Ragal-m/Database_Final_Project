@@ -68,8 +68,10 @@ The initial accounts on a fresh installation use the password `ScentGrain27!`.
 
 | Role | Email | Starting state |
 |---|---|---|
-| Customer | `customer@scentandgrain.local` | Perfume and card holder in cart |
-| Customer | `salma@scentandgrain.local` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
+| Customer | `mahelragal2@gmail.com` | Perfume and card holder in cart |
+| Customer | `mona@hotmail.com` | Mona Adel |
+| Customer | `karim@yahoo.com` | Karim Ali |
+| Customer | `salma@gmail.com` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
 | Admin | `mhelragal2@gmail.com` | Inventory, deliveries, promos and reports |
 
 ## 4. Store features
@@ -104,7 +106,7 @@ The catalog has 18 products. MySQL stores each product's SKU, audience, price, s
 
 Select Men, Women or Unisex when creating or editing a product. The shop uses the stored audience to group products. Shop and inventory searches treat %, _ and ! as literal characters.
 
-Orchid Quay Fragrances and Cedar Loom Leather are fictional suppliers. Their contact addresses are non-deliverable and their orders are classroom examples.
+Orchid Quay Fragrances and Cedar Loom Leather are fictional suppliers. Their contact fields are empty and their orders are classroom examples.
 
 The brand names identify the products featured in the course project. The repository includes third-party photographs and makes no claim to ownership of them.
 

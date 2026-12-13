@@ -4,17 +4,17 @@ START TRANSACTION;
 SET @account_hash = '$2b$12$Ov/BNxTGKp303hFuvhtuZeX6rF/HOrIXK27f8wjhKzhvRxI7ppB.K';
 SET @today = CURRENT_DATE;
 INSERT INTO customer (customer_id, full_name, email, password_hash) VALUES
-    (1, 'Mona Adel', 'mona@scentandgrain.local', @account_hash),
-    (2, 'Karim Ali', 'karim@scentandgrain.local', @account_hash),
-    (3, 'Salma Amin', 'salma@scentandgrain.local', @account_hash),
-    (4, 'Mahmoud Elragal', 'customer@scentandgrain.local', @account_hash);
+    (1, 'Mona Adel', 'mona@hotmail.com', @account_hash),
+    (2, 'Karim Ali', 'karim@yahoo.com', @account_hash),
+    (3, 'Salma Amin', 'salma@gmail.com', @account_hash),
+    (4, 'Mahmoud Elragal', 'mahelragal2@gmail.com', @account_hash);
 INSERT INTO admin (admin_id, full_name, email, password_hash) VALUES
     (1, 'Mahmoud Elragal', 'mhelragal2@gmail.com', @account_hash);
 INSERT INTO category (category_id, category_name) VALUES
     (1, 'Men''s Perfumes'), (2, 'Women''s Perfumes'), (3, 'Card Holders'), (4, 'Wallets');
 INSERT INTO supplier (supplier_id, supplier_name, contact_email, contact_phone) VALUES
-    (1, 'Orchid Quay Fragrances', 'orders@orchidquay.invalid', NULL),
-    (2, 'Cedar Loom Leather', 'orders@cedarloom.invalid', NULL);
+    (1, 'Orchid Quay Fragrances', NULL, NULL),
+    (2, 'Cedar Loom Leather', NULL, NULL);
 INSERT INTO promo_code (promo_code_id, code, discount_percent, starts_at, ends_at) VALUES
     (1, 'TEN', 10, @today - INTERVAL 30 DAY, NULL),
     (2, 'LAUNCH20', 20, @today - INTERVAL 30 DAY, @today - INTERVAL 1 DAY),

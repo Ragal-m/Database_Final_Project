@@ -23,7 +23,7 @@
 {% elif page=='inventory' %}<h1>Product inventory</h1>
 <div class="filters">
 <nav class="pills" aria-label="Filter by stock">
-{% for value, label in [('all','All'), ('low','Low stock'), ('none','No stock')] %}
+{% for value, label in [('in','In stock'), ('low','Low stock'), ('out','Out of stock')] %}
 <a href="{{ url_for('index', p='inventory', stock=value, q=q) }}"{% if stock==value %} class="on" aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav>
@@ -42,7 +42,7 @@
 <p>{{ p.current_price|money }} · {{ 'Active' if p.is_active else 'Hidden' }}</p>
 </div>
 <div>
-<strong>{{ p.stock_quantity }} in stock</strong>
+<strong>{{ 'Out of stock' if not p.stock_quantity else p.stock_quantity|string + ' in stock' }}</strong>
 <p>Reorder at {{ p.reorder_level }}</p>
 {% for line in pending.get(p.product_id, []) %}
 <p><a href="?p=deliveries&supplier={{ p.supplier_id }}#order-{{ line.supplier_order_id }}">Order #{{ line.supplier_order_id }}</a> · {{ line.quantity_ordered }} pending</p>

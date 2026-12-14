@@ -54,10 +54,17 @@ def required(role):
     if session.get("role") != role:
         abort(403)
 
-def visit(page, message=None):
+def stock_group(product):
+    if product["stock_quantity"] == 0:
+        return "out"
+    if product["stock_quantity"] <= product["reorder_level"]:
+        return "low"
+    return "in"
+
+def visit(page, message=None, **params):
     if message:
         flash(message)
-    return redirect(url_for("index",p=page),303)
+    return redirect(url_for("index",p=page,**params),303)
 
 def number(value, minimum=1):
     value=str(value)
@@ -227,7 +234,8 @@ def handle_action():
         else:
             write("""INSERT INTO product(product_name,sku,audience,category_id,supplier_id,current_price,
                 reorder_level,is_active,stock_quantity) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",values+(number(f.get("stock"),0),))
-        return visit("inventory","Product saved.")
+        saved=first("SELECT stock_quantity,reorder_level FROM product WHERE sku=%s",(sku,))
+        return visit("inventory","Product saved.",stock=stock_group(saved))
     if action=="promo":
         pid=number(f.get("id"),0)
         code=f.get("code","").strip()
@@ -359,24 +367,25 @@ def context(page):
     if page in {"shop","inventory"}:
         q=a.get("q","").strip()
         cat=a.get("category",0,type=int)
-        stock = a.get("stock", "low" if "low" in a else "all")
-        if stock not in ("all", "low", "none") or page == "shop":
-            stock = "all"
         literal = q.replace("!", "!!").replace("%", "!%").replace("_", "!_")
         pattern = "%" + literal + "%"
         items = fetch("""
             SELECT p.*, c.category_name, s.supplier_name
             FROM product p JOIN category c USING(category_id) JOIN supplier s USING(supplier_id)
             WHERE (%s=0 OR p.is_active=1) AND (%s=0 OR p.category_id=%s)
-              AND (%s <> 'low' OR p.stock_quantity <= p.reorder_level)
-              AND (%s <> 'none' OR p.stock_quantity = 0)
               AND (p.product_name LIKE %s ESCAPE '!' OR p.sku LIKE %s ESCAPE '!')
             ORDER BY CASE WHEN %s THEN p.product_id END DESC, p.product_id
-        """, (page=="shop", cat, cat, stock, stock, pattern, pattern, page=="shop"))
-        data.update(q=q, cat=cat, stock=stock, items=items)
+        """, (page=="shop", cat, cat, pattern, pattern, page=="shop"))
+        data.update(q=q, cat=cat, items=items)
         if page == "shop":
             shop_options(data, a)
         if page == "inventory":
+            stock = a.get("stock", "low" if "low" in a else "in")
+            if stock == "none":
+                stock = "out"
+            if stock not in ("in", "low", "out"):
+                stock = "in"
+            data.update(stock=stock, items=[p for p in items if stock_group(p)==stock])
             pending = fetch("""
                 SELECT i.product_id, i.supplier_order_id, i.quantity_ordered
                 FROM supplier_order_item i JOIN supplier_order o USING(supplier_order_id)

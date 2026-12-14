@@ -78,7 +78,7 @@ The initial accounts on a fresh installation use the password `ScentGrain27!`.
 
 ## 4. Store features
 
-- **Admin:** create/edit products, search inventory, inspect low stock, place and receive supplier orders, review paid orders and shipping addresses under Orders, advance shipments from Processing to Shipped to Delivered, manage promo codes/categories/suppliers, and view the five reports.
+- **Admin:** create/edit products, search inventory, filter inventory by In stock (above the reorder level), Low stock (1 through the reorder level) or Out of stock (zero), place and receive supplier orders, review paid orders and shipping addresses under Orders, advance shipments from Processing to Shipped to Delivered, manage promo codes/categories/suppliers, and view the five reports.
 - **Customer:** register/sign in, edit profile, change password, search/browse products, manage cart quantities, check out with a shipping address and card or cash, apply a promo, and view order history.
 - **Promotions:** Each customer can use a code on two paid orders. Other customers have independent allowances. The quote checks prior payments and MySQL checks again during checkout.
 - **Checkout:** the website checks current price and stock before showing the quote. The database checkout procedure rechecks stock under locks, records order lines and the payment, decrements inventory, clears the cart and commits as one transaction. A failed checkout rolls back.

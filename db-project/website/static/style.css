@@ -405,3 +405,14 @@ main:has(.shop-tools) { padding-top:0 }
 .stock-chart .chart-row:nth-of-type(2) i{background:#ad6b1a}
 @media(max-width:900px){.sales-totals{grid-template-columns:repeat(2,1fr)}.charts,.stock-chart{grid-template-columns:1fr}}
 @media(max-width:470px){.sales-totals{grid-template-columns:1fr 1fr;padding:1rem;gap:.8rem}.sales-totals strong{font-size:1rem}.sales-totals span{font-size:.8rem}}
+
+.order-card .split,.shipment .split{flex-wrap:wrap;gap:.6rem}
+.order-card h2{margin:0}
+.order-card .split+.split{margin-top:.8rem}
+.order-card summary{cursor:pointer;color:var(--wine);font-weight:600}
+.order-card details{border-top:1px solid var(--rule);padding-top:.85rem}
+.stage{display:inline-flex;align-items:center;gap:.45rem;border-radius:2rem;font-size:.88rem;padding:.35rem .8rem}
+.stage:before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.stage.processing{color:#804806;background:#fff0cf}
+.stage.shipped{color:#285184;background:#e6effc}
+.stage.delivered{color:#195740;background:#dff3e8}

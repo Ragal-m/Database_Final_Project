@@ -17,7 +17,7 @@ Run these scripts in order, in the same MySQL connection:
 
 The DDL starts with `DROP DATABASE IF EXISTS scent_and_grain`, so running it **deletes any existing `scent_and_grain` database** and rebuilds it empty. Back up anything you want to keep first. Run `database_DML.sql` after it to load the initial data. The setup assumes the MySQL 8 defaults for InnoDB and utf8mb4.
 
-A fresh installation contains 13 tables, four paid orders and EGP 37,657.02 in payments. To verify:
+A fresh installation contains 13 tables, 12 paid orders and EGP 80,857.02 in payments. To verify:
 
 ```sql
 USE scent_and_grain;
@@ -27,7 +27,7 @@ SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 
 Use Show to select all matches, in-stock products or sold-out products (zero stock). Sort by name, date added or price to see all matches. Best selling shows only products in paid orders, ranked by total units sold and then by number of paid orders. Shop all clears the view filter for that department.
 
-Orders 101 and 102 are delivered, 103 is shipped and 104 is processing. New orders start in Processing.
+Each of the four customers has one Processing, one Shipped and one Delivered order. Orders 101–104 retain their original statuses. Orders 111–118 are historical sales. Opening inventory already reflects those sales. New orders start in Processing.
 
 Open Reports > Overview for net sales, average order value, paid units, product rankings, daily net sales, order status and inventory. Product totals use historical line prices before order discounts. Net sales use actual payments. Select a status or stock label to see its records.
 

@@ -7,7 +7,7 @@
 {% endfor %}</nav>
 {% for o in orders %}
 <section class="panel shipment">
-<div class="split"><h2>Order #{{ o.order_id }}</h2><strong>{{ o.fulfillment_status }}</strong></div>
+<div class="split"><h2>Order #{{ o.order_id }}</h2><strong class="stage {{ o.fulfillment_status|lower }}">{{ o.fulfillment_status }}</strong></div>
 <p>{{ o.ordered_at }} · {{ o.method|title }} · {{ o.amount_paid|money }} paid</p>
 <div class="dispatch"><div><small>Ship to</small>
 <h3>{{ o.shipping_recipient }}</h3>

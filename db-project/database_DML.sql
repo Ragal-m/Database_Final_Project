@@ -46,17 +46,44 @@ INSERT INTO customer_order (order_id, customer_id, promo_code_id, shipping_recip
     (101, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 6 DAY + INTERVAL 10 HOUR, 'Delivered', 1347.11),
     (102, 2, NULL, 'Karim Ali', '01000000102', '8 Tahrir Street', 'Giza', '12511', @today - INTERVAL 6 DAY + INTERVAL 14 HOUR, 'Delivered', 0.00),
     (103, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 3 DAY + INTERVAL 11 HOUR, 'Shipped', 1408.67),
-    (104, 3, 2, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 2 DAY + INTERVAL 16 HOUR, 'Processing', 1170.00);
+    (104, 3, 2, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 2 DAY + INTERVAL 16 HOUR, 'Processing', 1170.00),
+    (111, 4, NULL, 'Mahmoud Elragal', '01012345678', '12 Nile Street', 'Alexandria', '21500', @today - INTERVAL 9 DAY + INTERVAL 12 HOUR, 'Delivered', 0.00),
+    (112, 3, NULL, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 8 DAY + INTERVAL 15 HOUR, 'Delivered', 0.00),
+    (113, 3, NULL, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 5 DAY + INTERVAL 10 HOUR, 'Shipped', 0.00),
+    (114, 2, NULL, 'Karim Ali', '01000000102', '8 Tahrir Street', 'Giza', '12511', @today - INTERVAL 4 DAY + INTERVAL 12 HOUR, 'Shipped', 0.00),
+    (115, 4, NULL, 'Mahmoud Elragal', '01012345678', '12 Nile Street', 'Alexandria', '21500', @today - INTERVAL 3 DAY + INTERVAL 15 HOUR, 'Shipped', 0.00),
+    (116, 1, NULL, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 1 DAY + INTERVAL 9 HOUR, 'Processing', 0.00),
+    (117, 4, NULL, 'Mahmoud Elragal', '01012345678', '12 Nile Street', 'Alexandria', '21500', @today - INTERVAL 1 DAY + INTERVAL 14 HOUR, 'Processing', 0.00),
+    (118, 2, NULL, 'Karim Ali', '01000000102', '8 Tahrir Street', 'Giza', '12511', @today - INTERVAL 1 DAY + INTERVAL 18 HOUR, 'Processing', 0.00);
 INSERT INTO order_detail (order_id, product_id, quantity, unit_price_paid) VALUES
     (101, 1, 1, 7580.00), (101, 3, 2, 2945.56),
     (102, 2, 1, 2925), (102, 4, 1, 5250.00),
     (103, 3, 3, 2945.56), (103, 4, 1, 5250.00),
-    (104, 2, 2, 2925);
+    (104, 2, 2, 2925),
+    (111, 6, 1, 4250.00),
+    (111, 9, 1, 2650.00),
+    (112, 17, 1, 4350.00),
+    (113, 14, 1, 4700.00),
+    (113, 15, 1, 2750.00),
+    (114, 5, 2, 3300.00),
+    (115, 12, 1, 3500.00),
+    (116, 16, 1, 2850.00),
+    (117, 7, 1, 4100.00),
+    (118, 10, 1, 3200.00),
+    (118, 6, 1, 4250.00);
 INSERT INTO payment (order_id, payment_reference, method, amount_paid, paid_at) VALUES
     (101, 'SG-101', 'card', 12124.01, @today - INTERVAL 6 DAY + INTERVAL 10 HOUR),
     (102, 'SG-102', 'cash', 8175.00, @today - INTERVAL 6 DAY + INTERVAL 14 HOUR),
     (103, 'SG-103', 'card', 12678.01, @today - INTERVAL 3 DAY + INTERVAL 11 HOUR),
-    (104, 'SG-104', 'card', 4680.00, @today - INTERVAL 2 DAY + INTERVAL 16 HOUR);
+    (104, 'SG-104', 'card', 4680.00, @today - INTERVAL 2 DAY + INTERVAL 16 HOUR),
+    (111, 'SG-111', 'card', 6900.00, @today - INTERVAL 9 DAY + INTERVAL 12 HOUR),
+    (112, 'SG-112', 'card', 4350.00, @today - INTERVAL 8 DAY + INTERVAL 15 HOUR),
+    (113, 'SG-113', 'cash', 7450.00, @today - INTERVAL 5 DAY + INTERVAL 10 HOUR),
+    (114, 'SG-114', 'card', 6600.00, @today - INTERVAL 4 DAY + INTERVAL 12 HOUR),
+    (115, 'SG-115', 'card', 3500.00, @today - INTERVAL 3 DAY + INTERVAL 15 HOUR),
+    (116, 'SG-116', 'cash', 2850.00, @today - INTERVAL 1 DAY + INTERVAL 9 HOUR),
+    (117, 'SG-117', 'card', 4100.00, @today - INTERVAL 1 DAY + INTERVAL 14 HOUR),
+    (118, 'SG-118', 'card', 7450.00, @today - INTERVAL 1 DAY + INTERVAL 18 HOUR);
 
 INSERT INTO supplier_order (supplier_order_id, supplier_id, admin_id, ordered_at) VALUES
     (301, 2, 1, @today - INTERVAL 5 DAY),

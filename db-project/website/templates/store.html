@@ -167,10 +167,15 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <a href="?p=cart">Edit cart</a>
 {% else %}<a href="?p=cart">Return to cart for a current total</a>{% endif %}</aside>
 </div>{% endif %}
-{% elif page=='orders' %}<h1>Your orders</h1>{% for o in orders %}<section class="panel">
-<div class="split">
-<h2>Order #{{ o.order_id }}</h2>
-<strong>{{ o.amount_paid|money }} paid</strong>
-</div>
-<p>Status: <strong>{{ o.fulfillment_status }}</strong></p><p>{{ o.ordered_at }}{% if o.code %} · {{ o.code }} saved {{ o.discount_amount|money }}{% endif %}</p>{% if o.shipping_address_line %}<p>Ship to: {{ o.shipping_recipient }}, {{ o.shipping_address_line }}, {{ o.shipping_city }} · {{ o.shipping_phone }}</p>{% else %}<p>Shipping address was not recorded for this older order.</p>{% endif %}<p>Payment: {{ o.method|title }}</p>{{ table(o.lines) }}</section>{% else %}<p class="empty">Your completed orders will appear here.</p>{% endfor %}{% endif %}
+{% elif page=='orders' %}<h1>Your orders</h1>
+{% for o in orders %}<section class="panel order-card">
+<div class="split"><h2>Order #{{ o.order_id }}</h2>
+<strong class="stage {{ o.fulfillment_status|lower }}">{{ o.fulfillment_status }}</strong></div>
+<div class="split"><span>{{ o.ordered_at.strftime('%d %b %Y') }} · {{ o.method|title }}</span><strong>{{ o.amount_paid|money }} paid</strong></div>
+<p>{{ o.lines|map(attribute='product_name')|join(' · ') }}</p>
+<details><summary>Order details</summary>
+{% if o.code %}<p>{{ o.code }} saved {{ o.discount_amount|money }}</p>{% endif %}
+<p>Ship to: {{ o.shipping_recipient }}, {{ o.shipping_address_line }}, {{ o.shipping_city }} · {{ o.shipping_phone }}</p>
+{{ table(o.lines) }}</details></section>
+{% else %}<p class="empty">Your completed orders will appear here.</p>{% endfor %}{% endif %}
 {% endblock %}

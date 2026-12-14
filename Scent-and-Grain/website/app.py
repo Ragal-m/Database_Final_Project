@@ -491,6 +491,8 @@ def error_message(exc):
 def index():
     session.setdefault("csrf",secrets.token_hex(32))
     page=request.args.get("p","shop")
+    if page == "shop" and request.method == "GET" and request.args.get("q", "").strip().casefold() == "all":
+        return redirect(url_for("index", p="shop"))
     if page in ADMIN | CUSTOMER and not session.get("role") and request.method=="GET":
         return redirect(url_for("index",p="login",next=page))
     if page in ADMIN:

@@ -42,7 +42,7 @@
 <div class="shop-options">
 <label>Show
 <select form="shop-filter" name="view" onchange="this.form.requestSubmit()">
-{% for key,label in [('all','All products'),('new','Newest 4'),('sold','Sold products')] %}<option value="{{ key }}" {% if view==key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+{% for key,label in [('all','All products'),('in','In stock'),('out','Sold out')] %}<option value="{{ key }}" {% if view==key %}selected{% endif %}>{{ label }}</option>{% endfor %}
 </select></label>
 <label>Sort by
 <select form="shop-filter" name="sort" onchange="this.form.requestSubmit()">
@@ -96,7 +96,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 </div>
 {% endif %}<div class="details">
 <small>{% if p.category_id in perfume_ids %}{{ {'Men': "Men's", 'Women': "Women's", 'Unisex': 'Unisex'}[p.audience] }} Perfumes{% else %}{{ p.category_name }}{% endif %}</small>
-<h2>{{ p.product_name }}</h2>{% if p.description %}<p>{{ p.description }}</p>{% endif %}<div class="split">
+<h2>{{ p.product_name }}</h2><div class="split">
 <strong>{{ p.current_price|money }}</strong>
 <small>{{ 'In stock' if p.stock_quantity else 'Sold out' }}</small>
 </div>
@@ -104,7 +104,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <input type="hidden" name="quantity" value="1">
 <button>Add to cart</button>
 </form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
-</article>{% else %}<p class="empty">{% if view == 'sold' %}No matching products have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort='all') }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
+</article>{% else %}<p class="empty">{% if view != 'all' %}No products match this availability. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort=sort) }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
 </p>{% endfor %}</section>
 {% elif page in ['signup','login','account'] %}
 <section class="panel narrow">

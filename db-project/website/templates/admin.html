@@ -54,7 +54,7 @@
 {% elif page=='product' %}<h1>{{ 'Edit product' if item else 'Add product' }}</h1>
 <section class="panel narrow">
 <form method="post">{{ token('product') }}<input type="hidden" name="id" value="{{ item.product_id or 0 }}">
-{{ field('Product name','name',item.product_name) }}{{ field('SKU','sku',item.sku) }}{{ field('Description','description',item.description or '','text',false) }}
+{{ field('Product name','name',item.product_name) }}{{ field('SKU','sku',item.sku) }}
 <label>Category<select name="category">{% for c in categories %}<option value="{{ c.category_id }}" {% if c.category_id==item.category_id %}selected{% endif %}>{{ c.category_name }}</option>{% endfor %}</select>
 </label>
 <label>Audience<select name="audience" required>

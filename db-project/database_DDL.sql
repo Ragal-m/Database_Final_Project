@@ -40,7 +40,6 @@ CREATE TABLE product (
     sku VARCHAR(60) NOT NULL UNIQUE CHECK (TRIM(sku) <> ''),
     product_name VARCHAR(160) NOT NULL CHECK (TRIM(product_name) <> ''),
     audience VARCHAR(10) NOT NULL CHECK (CAST(audience AS BINARY) IN ('Men','Women','Unisex')),
-    description TEXT CHECK (description IS NULL OR (TRIM(description) <> '' AND CHAR_LENGTH(description) <= 2000)),
     current_price DECIMAL(12,2) NOT NULL CHECK (current_price > 0),
     stock_quantity INT UNSIGNED NOT NULL DEFAULT 0,
     reorder_level INT UNSIGNED NOT NULL DEFAULT 0,

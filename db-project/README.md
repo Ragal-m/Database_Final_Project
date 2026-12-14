@@ -25,7 +25,7 @@ SHOW TABLES;
 SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 ```
 
-Use Show to select all matches, the four newest additions or only products with paid sales. Sort by changes the order without removing products. Shop all clears the view filter for that department.
+Use Show to select all matches, in-stock products or sold-out products (zero stock). Sort by orders all matches by name, newest first, price or units sold in paid orders. Shop all clears the view filter for that department.
 
 ## 2. Configure and run the website
 
@@ -64,17 +64,17 @@ Open `http://127.0.0.1:8080`. Stop the server with Ctrl+C. Do not commit real pa
 
 ## 3. Initial accounts
 
-These addresses use the reserved example.com domain for local sign-in. They do not receive messages. Use fresh credentials before exposing any installation to others.
+These addresses are local store logins. The store does not send email. Use fresh credentials before exposing any installation to others.
 
 The initial accounts on a fresh installation use the password `ScentGrain27!`.
 
 | Role | Email | Starting state |
 |---|---|---|
-| Customer | `customer@example.com` | Perfume and card holder in cart |
-| Customer | `mona@example.com` | Mona Adel |
-| Customer | `karim@example.com` | Karim Ali |
-| Customer | `salma@example.com` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
-| Admin | `admin@example.com` | Inventory, deliveries, promos and reports |
+| Customer | `mahelragal2@gmail.com` | Perfume and card holder in cart |
+| Customer | `mona@hotmail.com` | Mona Adel |
+| Customer | `karim@yahoo.com` | Karim Ali |
+| Customer | `salma@icloud.com` | Cart contains one Stronger With You Powerfully 100 mL; zero units are in stock |
+| Admin | `mhelragal2@gmail.com` | Inventory, deliveries, promos and reports |
 
 ## 4. Store features
 

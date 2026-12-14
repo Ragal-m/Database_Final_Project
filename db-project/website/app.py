@@ -214,20 +214,19 @@ def handle_action():
         pid=number(f.get("id"),0)
         product_name=f.get("name","").strip()
         sku=f.get("sku","").strip()
-        description=f.get("description","").strip()
-        if not product_name or len(product_name)>160 or not sku or len(sku)>60 or len(description)>2000 or not re.fullmatch(r"\d{1,10}(\.\d{1,2})?",f.get("price","")) or Decimal(f.get("price","0")) <= 0:
-            raise ValueError("Enter a product name (max 160), SKU (max 60), description (max 2,000) and valid price.")
+        if not product_name or len(product_name)>160 or not sku or len(sku)>60 or not re.fullmatch(r"\d{1,10}(\.\d{1,2})?",f.get("price","")) or Decimal(f.get("price","0")) <= 0:
+            raise ValueError("Enter a product name (max 160), SKU (max 60) and valid price.")
         audience=f.get("audience")
         if audience not in AUDIENCES:
             raise ValueError("Choose Men, Women or Unisex.")
-        values=(product_name,sku,audience,(description or None),number(f.get("category")),number(f.get("supplier")),
+        values=(product_name,sku,audience,number(f.get("category")),number(f.get("supplier")),
                 f["price"],number(f.get("level"),0),int("active" in f))
         if pid:
-            write("""UPDATE product SET product_name=%s,sku=%s,audience=%s,description=%s,category_id=%s,supplier_id=%s,
+            write("""UPDATE product SET product_name=%s,sku=%s,audience=%s,category_id=%s,supplier_id=%s,
                 current_price=%s,reorder_level=%s,is_active=%s WHERE product_id=%s""",values+(pid,))
         else:
-            write("""INSERT INTO product(product_name,sku,audience,description,category_id,supplier_id,current_price,
-                reorder_level,is_active,stock_quantity) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",values+(number(f.get("stock"),0),))
+            write("""INSERT INTO product(product_name,sku,audience,category_id,supplier_id,current_price,
+                reorder_level,is_active,stock_quantity) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",values+(number(f.get("stock"),0),))
         return visit("inventory","Product saved.")
     if action=="promo":
         pid=number(f.get("id"),0)
@@ -312,28 +311,29 @@ def shop_options(data, args):
         skus = {p["sku"] for group in choices for p in group}
         items = [p for p in items if p["sku"] in skus]
 
-    sorts = {"all":"Default", "newest":"Newest first", "high":"Price: High to Low",
+    sorts = {"all":"Name: A to Z", "newest":"Newest first", "high":"Price: High to Low",
              "low":"Price: Low to High", "best":"Best selling"}
     sort=args.get("sort","all")
     if sort not in sorts:
         sort="all"
     view=args.get("view","all")
-    if view not in ("new","sold"):
+    if view=="sold":
+        view="out"
+    if view=="out":
+        items=[p for p in items if p["stock_quantity"]==0]
+    elif view=="in":
+        items=[p for p in items if p["stock_quantity"]>0]
+    else:
         view="all"
-    if view=="new":
-        items=items[:4]
-    units={}
-    if sort=="best" or view=="sold":
+    if sort=="best":
         sales=fetch("""SELECT d.product_id, SUM(d.quantity) AS units
             FROM order_detail d JOIN payment pay USING(order_id) GROUP BY d.product_id""")
         units={row["product_id"]:row["units"] for row in sales}
-        if view=="sold":
-            items=[p for p in items if p["product_id"] in units]
     if sort in ("low","high"):
         items.sort(key=lambda p:p["current_price"],reverse=sort=="high")
-    elif sort=="best" or (view=="sold" and sort=="all"):
+    elif sort=="best":
         items.sort(key=lambda p:(-units.get(p["product_id"],0),p["sku"]))
-    elif sort=="all" and view=="all":
+    elif sort=="all":
         items.sort(key=lambda p:p["product_name"].casefold())
     data["view"]=view
 

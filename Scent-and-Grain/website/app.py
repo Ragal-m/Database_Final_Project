@@ -393,9 +393,9 @@ def context(page):
             SELECT p.*, c.category_name, s.supplier_name
             FROM product p JOIN category c USING(category_id) JOIN supplier s USING(supplier_id)
             WHERE (%s=0 OR p.is_active=1) AND (%s=0 OR p.category_id=%s)
-              AND (p.product_name LIKE %s ESCAPE '!' OR p.sku LIKE %s ESCAPE '!')
+              AND (p.product_name LIKE %s ESCAPE '!' OR (%s AND p.sku LIKE %s ESCAPE '!'))
             ORDER BY CASE WHEN %s THEN p.product_id END DESC, p.product_id
-        """, (page=="shop", cat, cat, pattern, pattern, page=="shop"))
+        """, (page=="shop", cat, cat, pattern, page=="inventory", pattern, page=="shop"))
         data.update(q=q, cat=cat, items=items)
         if page == "shop":
             shop_options(data, a)
@@ -482,6 +482,8 @@ def error_message(exc):
         return "A price changed. Please review your cart again."
     if code==1644:
         return exc.args[1]
+    if code == 1062 and session.get("role") != "admin":
+        return "That email address is already in use."
     return {1062:"That email, SKU or code is already in use.",1213:"Concurrent change. Please retry.",
             1205:"Concurrent change. Please retry.",2003:"Check the MySQL connection settings in README.md.",
             1045:"MySQL rejected the server login. Restart Flask and enter your MySQL Workbench password in the terminal.",1049:"Install or select the project database."}.get(code,

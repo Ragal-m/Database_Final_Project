@@ -110,7 +110,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
 {% if sort=='best' %}No products matching these filters have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,view=view) }}">Show all matches</a>{% elif view != 'all' %}No products match this availability. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort=sort) }}">Show all matches</a>{% else %}
 <h2>No matching products.</h2>
-<p>{% if q %}Try a different name or SKU, or leave the search box empty to see everything.{% else %}Try a different category or clear your filters.{% endif %}</p>
+<p>{% if q %}Try another product name or leave the search box empty to see everything.{% else %}Try a different category or clear your filters.{% endif %}</p>
 <a class="browse-all" href="{{ url_for('index',p='shop') }}">View all products</a>
 {% endif %}
 </div>{% endfor %}</section>

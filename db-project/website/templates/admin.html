@@ -135,7 +135,42 @@
 </form>{% if item %}<a href="?p=suppliers">Add another</a>{% endif %}</aside>
 </div>
 {% elif page=='reports' %}<h1>Store reports</h1>
-<nav class="pills">{% for k,r in reports.items() %}<a href="?p=reports&report={{ k }}" class="{{ 'on' if key==k }}">{{ r[0] }}</a>{% endfor %}</nav>
-<section class="panel">
-<h2>{{ label }}</h2>{{ table(records) }}</section>{% endif %}
+<nav class="pills" aria-label="Reports">
+<a href="?p=reports" {% if key=='overview' %}class="on" aria-current="page"{% endif %}>Overview</a>
+{% for k,r in reports.items() %}<a href="?p=reports&report={{ k }}" {% if key==k %}class="on" aria-current="page"{% endif %}>{{ r[0] }}</a>{% endfor %}
+</nav>
+{% if key=='overview' %}
+{% macro bar(label,value,peak,amount=false,href='') %}
+<div class="chart-row">
+<div>{% if href %}<a href="{{ href }}">{{ label }}</a>{% else %}<span>{{ label }}</span>{% endif %}
+<strong>{{ value|money if amount else value }}</strong></div>
+<div class="track" aria-hidden="true"><i style="width:{{ (100*value/peak)|round(2) if peak else 0 }}%"></i></div></div>
+{% endmacro %}
+<div class="sales-heading"><h2>Sales overview</h2><small>All paid orders · EGP</small></div>
+<div class="sales-totals">
+{% for title,value in [('Net sales',revenue|money),('Paid orders',paid),('Units sold',units),('Average order',average|money)] %}
+<div><span>{{ title }}</span><strong>{{ value }}</strong></div>
+{% endfor %}</div>
+<div class="charts">
+<section class="panel"><h2>Best sellers</h2><small>Top 5 by units sold</small>
+{% for row in best %}{{ bar(row.product_name,row.units,best[0].units) }}{% else %}<p>No paid sales yet.</p>{% endfor %}
+</section>
+<section class="panel green"><h2>Product sales</h2><small>Top 5 by gross sales before discounts</small>
+{% for row in gross %}{{ bar(row.product_name,row.gross,gross[0].gross,true) }}{% else %}<p>No paid sales yet.</p>{% endfor %}
+</section>
+<section class="panel green"><h2>Daily net sales</h2><small>Last 7 sales dates after discounts</small>
+{% set peak=daily|map(attribute='net_sales_egp')|max %}
+{% for day in daily %}{{ bar(day.sales_date.strftime('%d %b %Y'),day.net_sales_egp,peak,true) }}{% else %}<p>No payments yet.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Order status</h2><small>Share of paid orders</small>
+{% for stage,n in stages.items() %}{{ bar(stage,n,paid,false,url_for('index',p='fulfillment',status=stage)) }}{% endfor %}
+</section>
+</div>
+<section class="panel stock-chart"><h2>Inventory</h2>
+{% for code,title in [('in','In stock'),('low','Low stock'),('out','Out of stock')] %}
+{{ bar(title,stock[code],stock.values()|sum,false,url_for('index',p='inventory',stock=code)) }}
+{% endfor %}</section>
+{% else %}
+<section class="panel"><h2>{{ label }}</h2>{{ table(records) }}</section>
+{% endif %}{% endif %}
 {% endblock %}

@@ -355,6 +355,26 @@ def shop_options(data, args):
                 sort=sort, sorts=sorts, collection_title=title)
 
 
+def dashboard():
+    daily=fetch(REPORTS["sales"][1])
+    revenue=sum(day["net_sales_egp"] for day in daily)
+    paid=sum(day["paid_orders"] for day in daily)
+    products=fetch("""SELECT pr.product_name, pr.product_id, SUM(d.quantity) AS units,
+        SUM(d.quantity*d.unit_price_paid) AS gross, COUNT(DISTINCT d.order_id) AS orders_count
+        FROM order_detail d JOIN payment pay USING(order_id) JOIN product pr USING(product_id)
+        GROUP BY pr.product_id, pr.product_name
+        ORDER BY units DESC, orders_count DESC, pr.product_id""")
+    stages={stage:0 for stage in STAGES}
+    for row in fetch("""SELECT fulfillment_status, COUNT(*) AS n FROM customer_order
+                        JOIN payment USING(order_id) GROUP BY fulfillment_status"""):
+        stages[row["fulfillment_status"]]=row["n"]
+    stock={"in":0,"low":0,"out":0}
+    for row in fetch("SELECT stock_quantity,reorder_level FROM product"):
+        stock[stock_group(row)]+=1
+    return dict(revenue=revenue, paid=paid, units=sum(p["units"] for p in products),
+                average=revenue/paid if paid else 0, daily=daily[-7:], best=products[:5],
+                gross=sorted(products,key=lambda p:-p["gross"])[:5], stages=stages, stock=stock)
+
 def context(page):
     a=request.args
     data={}
@@ -442,9 +462,12 @@ def context(page):
             o["lines"]=fetch("""SELECT product_name,quantity_ordered FROM supplier_order_item JOIN product USING(product_id)
                 WHERE supplier_order_id=%s""",(o["supplier_order_id"],))
     if page=="reports":
-        key=a.get("report","sales")
-        label,sql=REPORTS.get(key,REPORTS["sales"])
-        data.update(reports=REPORTS,key=key,label=label,records=fetch(sql))
+        key=a.get("report","overview")
+        if key in REPORTS:
+            label,sql=REPORTS[key]
+            data.update(reports=REPORTS,key=key,label=label,records=fetch(sql))
+        else:
+            data.update(reports=REPORTS,key="overview",**dashboard())
     return data
 
 @app.template_filter("money")

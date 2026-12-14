@@ -27,6 +27,10 @@ SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 
 Use Show to select all matches, in-stock products or sold-out products (zero stock). Sort by name, date added or price to see all matches. Best selling shows only products in paid orders, ranked by total units sold and then by number of paid orders. Shop all clears the view filter for that department.
 
+Orders 101 and 102 are delivered, 103 is shipped and 104 is processing. New orders start in Processing.
+
+Open Reports > Overview for net sales, average order value, paid units, product rankings, daily net sales, order status and inventory. Product totals use historical line prices before order discounts. Net sales use actual payments. Select a status or stock label to see its records.
+
 ## 2. Configure and run the website
 
 Open this project folder in VS Code or a terminal. Create a virtual environment and install dependencies:

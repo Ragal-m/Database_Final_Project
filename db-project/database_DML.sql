@@ -42,11 +42,11 @@ VALUES
     (17, 4, 2, 'SG-W-EA', 'Emporio Armani Women''s Black Leather Wallet', 'Women', 4350.00, 5, 2),
     (18, 4, 2, 'SG-W-EAW1', 'Emporio Armani Women''s Long Wallet EAW1', 'Women', 4450.00, 5, 2);
 
-INSERT INTO customer_order (order_id, customer_id, promo_code_id, shipping_recipient, shipping_phone, shipping_address_line, shipping_city, shipping_postal_code, ordered_at, discount_amount) VALUES
-    (101, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 6 DAY + INTERVAL 10 HOUR, 1347.11),
-    (102, 2, NULL, 'Karim Ali', '01000000102', '8 Tahrir Street', 'Giza', '12511', @today - INTERVAL 6 DAY + INTERVAL 14 HOUR, 0.00),
-    (103, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 3 DAY + INTERVAL 11 HOUR, 1408.67),
-    (104, 3, 2, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 2 DAY + INTERVAL 16 HOUR, 1170.00);
+INSERT INTO customer_order (order_id, customer_id, promo_code_id, shipping_recipient, shipping_phone, shipping_address_line, shipping_city, shipping_postal_code, ordered_at, fulfillment_status, discount_amount) VALUES
+    (101, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 6 DAY + INTERVAL 10 HOUR, 'Delivered', 1347.11),
+    (102, 2, NULL, 'Karim Ali', '01000000102', '8 Tahrir Street', 'Giza', '12511', @today - INTERVAL 6 DAY + INTERVAL 14 HOUR, 'Delivered', 0.00),
+    (103, 1, 1, 'Mona Adel', '01000000101', '12 Nile Street', 'Cairo', '11511', @today - INTERVAL 3 DAY + INTERVAL 11 HOUR, 'Shipped', 1408.67),
+    (104, 3, 2, 'Salma Amin', '01000000103', '21 Sea Road', 'Alexandria', '21500', @today - INTERVAL 2 DAY + INTERVAL 16 HOUR, 'Processing', 1170.00);
 INSERT INTO order_detail (order_id, product_id, quantity, unit_price_paid) VALUES
     (101, 1, 1, 7580.00), (101, 3, 2, 2945.56),
     (102, 2, 1, 2925), (102, 4, 1, 5250.00),

@@ -31,7 +31,7 @@
 {% if cat %}<input type="hidden" name="category" value="{{ cat }}">{% endif %}
 {% if audience %}<input type="hidden" name="{{ 'audience' if cat else 'perfumes' }}" value="{{ audience }}">{% endif %}
 <input type="search" aria-label="Search products" name="q" value="{{ q }}" placeholder="Search products">
-<button aria-label="Search" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+<button aria-label="Search" type="submit" name="search" value="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
 </form>
 </div>
 <header class="collection-heading">
@@ -106,8 +106,14 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <input type="hidden" name="quantity" value="1">
 <button>Add to cart</button>
 </form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
-</article>{% else %}<p class="empty">{% if sort=='best' %}No products matching these filters have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,view=view) }}">Show all matches</a>{% elif view != 'all' %}No products match this availability. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort=sort) }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
-</p>{% endfor %}</section>
+</article>{% else %}<div class="empty shop-empty">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>
+{% if sort=='best' %}No products matching these filters have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,view=view) }}">Show all matches</a>{% elif view != 'all' %}No products match this availability. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort=sort) }}">Show all matches</a>{% else %}
+<h2>No matching products.</h2>
+<p>{% if q %}Try a different name or SKU, or leave the search box empty to see everything.{% else %}Try a different category or clear your filters.{% endif %}</p>
+<a class="browse-all" href="{{ url_for('index',p='shop') }}">View all products</a>
+{% endif %}
+</div>{% endfor %}</section>
 {% elif page in ['signup','login','account'] %}
 <section class="panel narrow">
 <h1>{{ {'login':'Sign in','signup':'Create an account','account':'Your account'}[page] }}</h1>

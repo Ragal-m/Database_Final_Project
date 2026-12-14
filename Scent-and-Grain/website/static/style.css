@@ -416,3 +416,11 @@ main:has(.shop-tools) { padding-top:0 }
 .stage.processing{color:#804806;background:#fff0cf}
 .stage.shipped{color:#285184;background:#e6effc}
 .stage.delivered{color:#195740;background:#dff3e8}
+
+.catalog-search:focus-within { box-shadow:0 0 0 2px var(--wine) }
+.shop-empty { grid-column:1 / -1; text-align:center; padding:clamp(2rem,5vw,4rem) 1rem }
+.shop-empty svg { display:block; margin:0 auto 1rem; color:var(--wine) }
+.shop-empty h2 { margin:0; font-size:clamp(1.6rem,3vw,2.2rem) }
+.shop-empty p { color:var(--muted); margin:.6rem auto 1.5rem; max-width:44ch }
+.shop-empty .browse-all { display:inline-block; background:var(--wine); color:white; padding:.75rem 1.25rem; border-radius:5px; text-decoration:none }
+.shop-empty .browse-all:hover { background:#361b25 }

@@ -388,7 +388,7 @@ def context(page):
         q=a.get("q","").strip()
         cat=a.get("category",0,type=int)
         literal = q.replace("!", "!!").replace("%", "!%").replace("_", "!_")
-        pattern = "%" + literal + "%"
+        pattern = literal if page == "shop" and q.casefold() == "all" else "%" + literal + "%"
         items = fetch("""
             SELECT p.*, c.category_name, s.supplier_name
             FROM product p JOIN category c USING(category_id) JOIN supplier s USING(supplier_id)
@@ -491,7 +491,7 @@ def error_message(exc):
 def index():
     session.setdefault("csrf",secrets.token_hex(32))
     page=request.args.get("p","shop")
-    if page == "shop" and request.method == "GET" and request.args.get("q", "").strip().casefold() == "all":
+    if page == "shop" and request.method == "GET" and "search" in request.args and not request.args.get("q", "").strip():
         return redirect(url_for("index", p="shop"))
     if page in ADMIN | CUSTOMER and not session.get("role") and request.method=="GET":
         return redirect(url_for("index",p="login",next=page))

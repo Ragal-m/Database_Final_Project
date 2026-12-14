@@ -312,7 +312,7 @@ def shop_options(data, args):
     audience = args.get("audience" if cat else "perfumes", "")
     if cat not in menus or audience not in (*AUDIENCES, "all"):
         audience = ""
-    items = data["items"]
+    items = list(data["items"])
     if audience:
         groups = menus[cat]
         choices = groups.values() if audience == "all" else [groups[audience]]

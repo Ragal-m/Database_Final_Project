@@ -326,13 +326,15 @@ def shop_options(data, args):
     else:
         view="all"
     if sort=="best":
-        sales=fetch("""SELECT d.product_id, SUM(d.quantity) AS units
-            FROM order_detail d JOIN payment pay USING(order_id) GROUP BY d.product_id""")
-        units={row["product_id"]:row["units"] for row in sales}
-    if sort in ("low","high"):
+        sales=fetch("""SELECT d.product_id, SUM(d.quantity) AS units, COUNT(DISTINCT d.order_id) AS orders_count
+            FROM order_detail d JOIN payment pay USING(order_id)
+            GROUP BY d.product_id
+            ORDER BY units DESC, orders_count DESC, d.product_id""")
+        matches={p["product_id"]:p for p in items}
+        items=[dict(matches[row["product_id"]], units_sold=row["units"])
+               for row in sales if row["product_id"] in matches]
+    elif sort in ("low","high"):
         items.sort(key=lambda p:p["current_price"],reverse=sort=="high")
-    elif sort=="best":
-        items.sort(key=lambda p:(-units.get(p["product_id"],0),p["sku"]))
     elif sort=="all":
         items.sort(key=lambda p:p["product_name"].casefold())
     data["view"]=view

@@ -96,7 +96,9 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 </div>
 {% endif %}<div class="details">
 <small>{% if p.category_id in perfume_ids %}{{ {'Men': "Men's", 'Women': "Women's", 'Unisex': 'Unisex'}[p.audience] }} Perfumes{% else %}{{ p.category_name }}{% endif %}</small>
-<h2>{{ p.product_name }}</h2><div class="split">
+<h2>{{ p.product_name }}</h2>
+{% if sort=='best' %}<small>{{ p.units_sold }} sold</small>{% endif %}
+<div class="split">
 <strong>{{ p.current_price|money }}</strong>
 <small>{{ 'In stock' if p.stock_quantity else 'Sold out' }}</small>
 </div>
@@ -104,7 +106,7 @@ for (const menu of document.querySelectorAll('.perfume-menu')) {
 <input type="hidden" name="quantity" value="1">
 <button>Add to cart</button>
 </form>{% elif p.stock_quantity and not session.role %}<a href="?p=login" class="buy">Sign in to buy</a>{% endif %}</div>
-</article>{% else %}<p class="empty">{% if view != 'all' %}No products match this availability. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort=sort) }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
+</article>{% else %}<p class="empty">{% if sort=='best' %}No products matching these filters have sold yet. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,view=view) }}">Show all matches</a>{% elif view != 'all' %}No products match this availability. <a href="{{ url_for('index',p='shop',category=cat,perfumes=audience if not cat else none,audience=audience if cat else none,q=q,sort=sort) }}">Show all matches</a>{% else %}No matching products. <a href="?p=shop">Clear filters</a>{% endif %}
 </p>{% endfor %}</section>
 {% elif page in ['signup','login','account'] %}
 <section class="panel narrow">

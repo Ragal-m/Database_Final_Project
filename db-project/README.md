@@ -25,7 +25,7 @@ SHOW TABLES;
 SELECT COUNT(*) AS paid_orders, SUM(amount_paid) AS net_sales_egp FROM payment;
 ```
 
-Use Show to select all matches, in-stock products or sold-out products (zero stock). Sort by orders all matches by name, newest first, price or units sold in paid orders. Shop all clears the view filter for that department.
+Use Show to select all matches, in-stock products or sold-out products (zero stock). Sort by name, date added or price to see all matches. Best selling shows only products in paid orders, ranked by total units sold and then by number of paid orders. Shop all clears the view filter for that department.
 
 ## 2. Configure and run the website
 
